@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Courses | <%= app.name %>
+  </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --sidebar-bg: #0f1247;
+      --sidebar-text: #d5d8f5;
+      --primary: #5b4ef0;
+      --primary-soft: #eceafe;
+      --title: #141a5c;
+      --text: #4b5280;
+      --muted: #8b90b3;
+      --bg: #f5f6fc;
+      --card: #ffffff;
+      --border: #e7e9f5;
+      --green: #12a36b;
+      --green-bg: #dcf7ea;
+      --orange: #f59e0b;
+      --orange-bg: #fff0d4;
+      --gray: #6b7194;
+      --gray-bg: #eceef7;
+      --red: #e5484d;
+      --red-bg: #fde4e5;
+      --shadow: 0 2px 10px rgba(30, 35, 110, .06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      font-size: 14px;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* ---------- Sidebar ---------- */
+    .sidebar {
+      width: 228px;
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      position: fixed;
+      inset: 0 auto 0 0;
+      overflow-y: auto;
+      padding-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, .07);
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 17px;
+    }
+
+    .brand h2 {
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 11px;
+      color: #9ba0d6;
+      line-height: 1.25;
+    }
+
+    .nav {
+      padding: 12px 13px 0;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 10px;
+      border-radius: 10px;
+      font-weight: 500;
+      font-size: 14px;
+      color: var(--sidebar-text);
+      transition: .2s;
+    }
+
+    .nav-item i.ico {
+      width: 18px;
+      text-align: center;
+      font-size: 15px;
+      color: #c3c7ee;
+    }
+
+    .nav-item .chev {
+      margin-left: auto;
+      font-size: 10px;
+      opacity: .7;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, .06);
+    }
+
+    .nav-sub {
+      padding-left: 42px;
+    }
+
+    .nav-sub .nav-item {
+      padding-left: 14px;
+    }
+
+    .nav-sub .nav-item.active,
+    .nav-item.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .nav-sub .nav-item.active {
+      margin-left: -29px;
+      padding-left: 43px;
+    }
+
+    .nav-label {
+      padding: 20px 23px 6px;
+      font-size: 11.5px;
+      letter-spacing: .08em;
+      color: #8f94cc;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* ---------- Main ---------- */
+    .main {
+      margin-left: 228px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 56px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 18px;
+      padding: 0 32px;
+      box-shadow: 0 1px 6px rgba(30, 35, 110, .05);
+    }
+
+    .top-search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 14px;
+      height: 36px;
+      width: 244px;
+    }
+
+    .top-search input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--title);
+    }
+
+    .top-search i {
+      color: var(--primary);
+      font-size: 13px;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+
+    .badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--red);
+      color: #fff;
+      font-size: 9px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+
+    .divider {
+      width: 1px;
+      height: 28px;
+      background: var(--border);
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .profile b {
+      display: block;
+      font-size: 13px;
+      color: var(--title);
+      line-height: 1.2;
+    }
+
+    .profile small {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .content {
+      padding: 20px 5px 20px 32px;
+      padding-right: 8px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--title);
+    }
+
+    .breadcrumb {
+      margin: 6px 0 20px;
+      font-size: 13px;
+      color: var(--primary);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .breadcrumb i {
+      font-size: 9px;
+      color: var(--muted);
+    }
+
+    /* ---------- Stat cards ---------- */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-ico {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+
+    .stat h3 {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--title);
+      line-height: 1.1;
+    }
+
+    .stat p {
+      color: var(--muted);
+      font-size: 13.5px;
+      margin-top: 4px;
+    }
+
+    .ico-purple {
+      background: #dcd8fb;
+      color: var(--primary);
+    }
+
+    .ico-green {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .ico-orange {
+      background: var(--orange-bg);
+      color: var(--orange);
+    }
+
+    .ico-gray {
+      background: var(--gray-bg);
+      color: var(--gray);
+    }
+
+    /* ---------- Panel ---------- */
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px 20px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .filters {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 38px;
+      padding: 0 14px;
+      border: 1px solid #d9dcf3;
+      border-radius: 9px;
+      background: #f8f9ff;
+    }
+
+    .search-box i {
+      color: var(--primary);
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--title);
+    }
+
+    .select {
+      height: 38px;
+      width: 255px;
+      padding: 0 14px;
+      border: 1px solid #d9dcf3;
+      border-radius: 9px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--title);
+      outline: none;
+    }
+
+    .select.sm {
+      width: 255px;
+    }
+
+    .view-toggle {
+      display: flex;
+      padding: 4px;
+      gap: 2px;
+      border: 1px solid #d9dcf3;
+      border-radius: 9px;
+      background: #f8f9ff;
+    }
+
+    .view-toggle button {
+      width: 32px;
+      height: 28px;
+      border-radius: 7px;
+      color: var(--primary);
+      font-size: 15px;
+    }
+
+    .view-toggle button.active {
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(91, 78, 240, .2);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 14px;
+      margin: 20px 0 18px;
+    }
+
+    .tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      height: 38px;
+      border-radius: 9px;
+      background: #f3f4fb;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      transition: .2s;
+    }
+
+    .tab:hover {
+      background: var(--primary-soft);
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(91, 78, 240, .3);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .dot.published {
+      background: var(--green);
+    }
+
+    .dot.pending {
+      background: var(--orange);
+    }
+
+    .dot.draft {
+      background: #9aa0c3;
+    }
+
+    .dot.rejected {
+      background: var(--red);
+    }
+
+    /* ---------- Table ---------- */
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: visible;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: #f6f7fd;
+      text-align: left;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--title);
+      padding: 14px 12px;
+    }
+
+    thead th:first-child {
+      padding-left: 16px;
+      border-top-left-radius: 12px;
+    }
+
+    thead th:last-child {
+      border-top-right-radius: 12px;
+    }
+
+    tbody td {
+      padding: 14px 12px;
+      border-top: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    tbody tr:hover {
+      background: #fafaff;
+    }
+
+    .course-cell {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-left: 4px;
+      min-width: 330px;
+    }
+
+    .thumb {
+      width: 64px;
+      height: 58px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--primary-soft);
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      font-size: 22px;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .course-cell b {
+      display: block;
+      color: var(--title);
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+
+    .course-cell p {
+      color: var(--primary);
+      opacity: .75;
+      font-size: 12px;
+      line-height: 1.5;
+      max-width: 235px;
+    }
+
+    .ins {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ins .avatar {
+      width: 30px;
+      height: 30px;
+      font-size: 12px;
+    }
+
+    .ins b {
+      display: block;
+      color: var(--title);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .ins small {
+      font-size: 11px;
+    }
+
+    .cat {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cat span.c-ico {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+    }
+
+    .price {
+      color: var(--title);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .students {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--title);
+      font-weight: 600;
+    }
+
+    .students i {
+      color: var(--primary);
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 13px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .status.published {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .status.pending {
+      background: var(--orange-bg);
+      color: var(--orange);
+    }
+
+    .status.draft {
+      background: var(--gray-bg);
+      color: var(--gray);
+    }
+
+    .status.rejected {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    /* ---------- Action dropdown ---------- */
+    .actions {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dots-btn {
+      width: 32px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 14px;
+    }
+
+    .dots-btn:hover {
+      background: #dcd8fb;
+    }
+
+    .menu {
+      position: absolute;
+      right: -6px;
+      top: 36px;
+      z-index: 50;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 8px 28px rgba(30, 35, 110, .18);
+      padding: 8px 0;
+      min-width: 148px;
+      display: none;
+      animation: pop .15s ease;
+    }
+
+    .menu.open {
+      display: block;
+    }
+
+    .menu.up {
+      top: auto;
+      bottom: 36px;
+    }
+
+    .menu a,
+    .menu button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 9px 14px;
+      font-size: 12px;
+      color: var(--title);
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .menu a:hover,
+    .menu button:hover {
+      background: var(--primary-soft);
+    }
+
+    .menu i {
+      color: var(--primary);
+      width: 15px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @keyframes pop {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* ---------- Grid view ---------- */
+    .grid-view {
+      display: none;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .grid-view.show {
+      display: grid;
+    }
+
+    .g-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .g-card .g-img {
+      height: 130px;
+      background: var(--primary-soft);
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      font-size: 34px;
+    }
+
+    .g-card .g-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .g-body {
+      padding: 14px;
+    }
+
+    .g-body b {
+      color: var(--title);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .g-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 50px 0;
+      color: var(--muted);
+    }
+
+    .empty i {
+      font-size: 36px;
+      color: #c9cdea;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    /* ---------- Footer / pagination ---------- */
+    .table-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .pager {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pager a {
+      min-width: 30px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #d9dcf3;
+      border-radius: 7px;
+      color: var(--title);
+      font-size: 12px;
+      font-weight: 600;
+      background: #fff;
+    }
+
+    .pager a.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .pager a.disabled {
+      opacity: .45;
+      pointer-events: none;
+    }
+
+    .pager a:hover:not(.active) {
+      background: var(--primary-soft);
+    }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: var(--title);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: .3s;
+      z-index: 100;
+    }
+
+    .toast.show {
+      transform: none;
+      opacity: 1;
+    }
+
+    .toast.error {
+      background: var(--red);
+    }
+
+    @media (max-width: 1100px) {
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .filters {
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main {
+        margin-left: 0;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <% /* ---- Small view helpers (no hardcoded data) ---- */ const fmtDate=d=> new Date(d).toLocaleDateString('en-GB', {
+    day: '2-digit', month: 'short', year: 'numeric' }).replace(/ (\w{3}) /, ' $1 ');
+    const fmtPrice = p => '₹' + Number(p).toLocaleString('en-IN');
+    const statusLabel = Object.fromEntries(statusOptions.map(s => [s.value, s.label]));
+    const qs = (o) => {
+    const p = Object.assign({}, filters, o);
+    return '?' + Object.keys(p).filter(k => p[k] && p[k] !== 'all').map(k => k + '=' +
+    encodeURIComponent(p[k])).join('&');
+    };
+    const startItem = totalCount === 0 ? 0 : (pagination.page - 1) * pagination.limit + 1;
+    const endItem = Math.min(pagination.page * pagination.limit, totalCount);
+    %>
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+        <div>
+          <h2>
+            <%= app.name %>
+          </h2><small>
+            <%= app.tagline %>
+          </small>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="/instructor/dashboard" class="nav-item"><i class="ico fa-solid fa-house"></i>Dashboard</a>
+        <a href="#" class="nav-item"><i class="ico fa-solid fa-book-open"></i>My Courses<i
+            class="chev fa-solid fa-chevron-right" style="transform:rotate(90deg)"></i></a>
+        <div class="nav-sub">
+          <a href="/instructor/courses" class="nav-item active">All Courses</a>
+          <a href="/instructor/courses/new" class="nav-item">Add Course</a>
+        </div>
+        <a href="/instructor/categories" class="nav-item"><i class="ico fa-solid fa-layer-group"></i>Categories<i
+            class="chev fa-solid fa-chevron-right"></i></a>
+        <a href="/instructor/instructors" class="nav-item"><i class="ico fa-solid fa-user-tie"></i>Instructors</a>
+        <a href="/instructor/enrollments" class="nav-item"><i class="ico fa-solid fa-user-graduate"></i>Enrollments</a>
+        <a href="/instructor/reviews" class="nav-item"><i class="ico fa-solid fa-star"></i>Reviews</a>
+        <a href="/instructor/payments" class="nav-item"><i class="ico fa-solid fa-credit-card"></i>Payments</a>
+        <a href="/instructor/certificates" class="nav-item"><i class="ico fa-solid fa-certificate"></i>Certificates</a>
+      </nav>
+
+      <div class="nav-label">Content</div>
+      <nav class="nav" style="padding-top:0">
+        <a href="/instructor/lessons" class="nav-item"><i class="ico fa-solid fa-chalkboard-user"></i>Lessons<i
+            class="chev fa-solid fa-chevron-right"></i></a>
+        <a href="/instructor/quizzes" class="nav-item"><i class="ico fa-solid fa-circle-question"></i>Quizzes<i
+            class="chev fa-solid fa-chevron-right"></i></a>
+        <a href="/instructor/assignments" class="nav-item"><i class="ico fa-solid fa-clipboard-list"></i>Assignments</a>
+      </nav>
+
+      <div class="nav-label">Communication</div>
+      <nav class="nav" style="padding-top:0">
+        <a href="/instructor/announcements" class="nav-item"><i class="ico fa-solid fa-bullhorn"></i>Announcements</a>
+        <a href="/instructor/discussions" class="nav-item"><i class="ico fa-solid fa-comments"></i>Discussions</a>
+      </nav>
+
+      <div class="nav-label">Reports</div>
+      <nav class="nav" style="padding-top:0">
+        <a href="/instructor/analytics" class="nav-item"><i class="ico fa-solid fa-chart-column"></i>Analytics</a>
+      </nav>
+    </aside>
+
+    <!-- ============ MAIN ============ -->
+    <div class="main">
+      <header class="topbar">
+        <form class="top-search" action="/instructor/courses" method="GET">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" name="search" placeholder="Search courses, students..."
+            value="<%= filters.search || '' %>">
+        </form>
+        <button class="icon-btn" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <% if (user.unreadNotifications> 0) { %><span class="badge">
+              <%= user.unreadNotifications %>
+            </span>
+            <% } %>
+        </button>
+        <div class="divider"></div>
+        <button class="icon-btn" title="Messages"><i class="fa-regular fa-message"></i></button>
+        <div class="divider"></div>
+        <div class="profile">
+          <div class="avatar">
+            <%= admin.fullName?.charAt(0).toUpperCase() || "A" %>
+          </div>
+
+          <div>
+            <b>
+              <%= admin.fullName || "Administrator" %>
+            </b>
+            <small>
+              <%= admin.role ? admin.role.charAt(0).toUpperCase() + admin.role.slice(1) : "Admin" %>
+            </small>
+          </div>
+
+          <i class="fa-solid fa-chevron-down" style="font-size:11px;color:var(--muted)">
+          </i>
+        </div>
+      </header>
+
+      <main class="content">
+        <h1 class="page-title">All Courses</h1>
+        <div class="breadcrumb">
+          <a href="/instructor/dashboard">Dashboard</a><i class="fa-solid fa-chevron-right"></i>
+          <a href="#">My Courses</a><i class="fa-solid fa-chevron-right"></i>
+          <a href="/instructor/courses">All Courses</a>
+        </div>
+
+        <!-- Stat cards -->
+        <section class="stats">
+          <div class="stat">
+            <div class="stat-ico ico-purple"><i class="fa-solid fa-book-open"></i></div>
+            <div>
+              <h3>
+                <%= stats.total %>
+              </h3>
+              <p>Total Courses</p>
+            </div>
+          </div>
+          <div class="stat">
+            <div class="stat-ico ico-green"><i class="fa-solid fa-circle-check"></i></div>
+            <div>
+              <h3>
+                <%= stats.published %>
+              </h3>
+              <p>Published</p>
+            </div>
+          </div>
+          <div class="stat">
+            <div class="stat-ico ico-orange"><i class="fa-solid fa-clock"></i></div>
+            <div>
+              <h3>
+                <%= stats.pending %>
+              </h3>
+              <p>Pending Approval</p>
+            </div>
+          </div>
+          <div class="stat">
+            <div class="stat-ico ico-gray"><i class="fa-solid fa-file-lines"></i></div>
+            <div>
+              <h3>
+                <%= stats.drafts %>
+              </h3>
+              <p>Drafts</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <!-- Filters -->
+          <form class="filters" method="GET" action="/instructor/courses" id="filterForm">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" name="search" placeholder="Search courses by title, category or instructor..."
+                value="<%= filters.search || '' %>">
+            </div>
+            <select name="category" class="select" onchange="this.form.submit()">
+              <option value="all">All Categories</option>
+              <option value="Web Development">Web Development</option>
+              <option value="Programming">Programming</option>
+              <option value="Database">Database</option>
+              <option value="Data Science">Data Science</option>
+              <option value="Artificial Intelligence">Artificial Intelligence</option>
+              <option value="Business">Business</option>
+              <option value="Design">Design</option>
+            </select>
+            <select name="status" class="select sm" onchange="this.form.submit()">
+              <option value="all">All Status</option>
+              <% statusOptions.forEach(s=> { %>
+                <option value="<%= s.value %>" <%=filters.status===s.value ? 'selected' : '' %>><%= s.filterLabel %>
+                </option>
+                <% }) %>
+            </select>
+            <div class="view-toggle">
+              <button type="button" id="gridBtn" title="Grid view"><i
+                  class="fa-solid fa-table-cells-large"></i></button>
+              <button type="button" id="listBtn" class="active" title="List view"><i
+                  class="fa-solid fa-list"></i></button>
+            </div>
+          </form>
+
+          <!-- Status tabs -->
+          <div class="tabs">
+            <a href="/instructor/courses<%= qs({ status: 'all', page: 1 }) %>"
+              class="tab <%= (!filters.status || filters.status === 'all') ? 'active' : '' %>">All Courses</a>
+            <% statusOptions.forEach(s=> { %>
+              <a href="/instructor/courses<%= qs({ status: s.value, page: 1 }) %>"
+                class="tab <%= filters.status === s.value ? 'active' : '' %>"><span class="dot <%= s.value %>"></span>
+                <%= s.filterLabel %>
+              </a>
+              <% }) %>
+          </div>
+
+          <% if (courses.length===0) { %>
+            <div class="empty"><i class="fa-regular fa-folder-open"></i>No courses found for the selected filters.</div>
+            <% } else { %>
+
+              <!-- LIST VIEW -->
+              <div class="table-wrap" id="listView">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Course</th>
+                      <th>Instructor</th>
+                      <th>Category</th>
+                      <th>Price</th>
+                      <th>Students</th>
+                      <th>Created On</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% courses.forEach((c, i)=> { %>
+                      <tr>
+                        <td>
+                          <div class="course-cell">
+                            <div class="thumb">
+                              <% if (c.thumbnail) { %><img src="<%= c.thumbnail %>" alt="<%= c.title %>">
+                                <% } else { %><i class="fa-solid fa-book"></i>
+                                  <% } %>
+                            </div>
+                            <div><b>
+                                <%= c.title %>
+                              </b>
+                              <p>
+                                <%= c.shortDescription %>
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="ins">
+                            <div class="avatar">
+                              <%= c.instructor?.FullName ? c.instructor.FullName.charAt(0).toUpperCase() : "I" %>
+                            </div>
+
+                            <div>
+                              <b>
+                                <%= c.instructor?.FullName || "Unknown Instructor" %>
+                              </b>
+                        </td>
+                        <td>
+                          <div class="cat">
+                            <span class="c-ico">
+                              <i class="fa-solid fa-tag"></i>
+                            </span>
+
+                            <%= c.Category || "Uncategorized" %>
+                          </div>
+                        </td>
+                        <td class="price">
+                          <%= fmtPrice(c.price) %>
+                        </td>
+                        <td>
+                          <div class="students"><i class="fa-solid fa-users"></i>
+                            <%= c.studentsCount %>
+                          </div>
+                        </td>
+                        <td>
+                          <%= fmtDate(c.createdAt) %>
+                        </td>
+                        <td><span class="status <%= c.status %>">
+                            <%= statusLabel[c.status] %>
+                          </span></td>
+                        <td>
+                          <div class="actions">
+                            <button class="dots-btn" data-menu-toggle><i class="fa-solid fa-ellipsis"></i></button>
+                            <div class="menu <%= (i >= courses.length - 2 && courses.length > 3) ? 'up' : '' %>">
+                              <a href="/instructor/courses/<%= c.id %>"><i class="fa-solid fa-eye"></i>View Course</a>
+                              <a href="/instructor/courses/<%= c.id %>/edit"><i class="fa-solid fa-pen"></i>Edit</a>
+                              <a href="/instructor/courses/<%= c.id %>/content"><i
+                                  class="fa-solid fa-layer-group"></i>Manage Content</a>
+                              <a href="/instructor/courses/<%= c.id %>/students"><i class="fa-solid fa-users"></i>View
+                                Students</a>
+                              <a href="/instructor/courses/<%= c.id %>/analytics"><i
+                                  class="fa-solid fa-chart-simple"></i>Analytics</a>
+                              <button type="button" data-archive="<%= c.id %>" data-title="<%= c.title %>"><i
+                                  class="fa-solid fa-box-archive"></i>Archive</button>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                      <% }) %>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- GRID VIEW -->
+              <div class="grid-view" id="gridView">
+                <% courses.forEach(c=> { %>
+                  <div class="g-card">
+                    <div class="g-img">
+                      <% if (c.thumbnail) { %><img src="<%= c.thumbnail %>" alt="">
+                        <% } else { %><i class="fa-solid fa-book"></i>
+                          <% } %>
+                    </div>
+                    <div class="g-body">
+                      <b>
+                        <%= c.title %>
+                      </b>
+                      <span style="font-size:12px;color:var(--muted)">
+                        <%= c.Category || "Uncategorized" %> •
+                          <%= c.instructor?.FullName || "Unknown Instructor" %>
+                      </span>
+                      <div class="g-meta">
+                        <span class="price">
+                          <%= fmtPrice(c.price) %>
+                        </span>
+                        <span class="students"><i class="fa-solid fa-users"></i>
+                          <%= c.studentsCount %>
+                        </span>
+                        <span class="status <%= c.status %>">
+                          <%= statusLabel[c.status] %>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <% }) %>
+              </div>
+              <% } %>
+
+                <!-- Footer -->
+                <div class="table-foot">
+                  <span>Showing <%= startItem %> to <%= endItem %> of <%= totalCount %> courses</span>
+                  <div class="pager">
+                    <a href="<%= qs({ page: pagination.page - 1 }) %>"
+                      class="<%= pagination.page <= 1 ? 'disabled' : '' %>"><i class="fa-solid fa-chevron-left"></i></a>
+                    <% for (let p=1; p <=pagination.totalPages; p++) { %>
+                      <a href="<%= qs({ page: p }) %>" class="<%= p === pagination.page ? 'active' : '' %>">
+                        <%= p %>
+                      </a>
+                      <% } %>
+                        <a href="<%= qs({ page: pagination.page + 1 }) %>"
+                          class="<%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>"><i
+                            class="fa-solid fa-chevron-right"></i></a>
+                  </div>
+                </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      /* ---------- Action dropdowns ---------- */
+      const closeMenus = () => document.querySelectorAll('.menu.open').forEach(m => m.classList.remove('open'));
+      document.querySelectorAll('[data-menu-toggle]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const menu = btn.nextElementSibling;
+          const wasOpen = menu.classList.contains('open');
+          closeMenus();
+          if (!wasOpen) menu.classList.add('open');
+        });
+      });
+      document.addEventListener('click', closeMenus);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
+
+      /* ---------- Grid / List toggle (remembered) ---------- */
+      const listView = document.getElementById('listView');
+      const gridView = document.getElementById('gridView');
+      const gridBtn = document.getElementById('gridBtn');
+      const listBtn = document.getElementById('listBtn');
+      function setView(mode) {
+        if (!listView || !gridView) return;
+        const grid = mode === 'grid';
+        listView.style.display = grid ? 'none' : '';
+        gridView.classList.toggle('show', grid);
+        gridBtn.classList.toggle('active', grid);
+        listBtn.classList.toggle('active', !grid);
+        localStorage.setItem('coursesView', mode);
+      }
+      gridBtn.addEventListener('click', () => setView('grid'));
+      listBtn.addEventListener('click', () => setView('list'));
+      setView(localStorage.getItem('coursesView') || 'list');
+
+      /* ---------- Toast ---------- */
+      function showToast(msg, isError) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast show' + (isError ? ' error' : '');
+        setTimeout(() => t.classList.remove('show'), 3000);
+      }
+
+      /* ---------- Archive course ---------- */
+      document.querySelectorAll('[data-archive]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Archive "' + btn.dataset.title + '"?')) return;
+          try {
+            const res = await fetch('/instructor/courses/' + btn.dataset.archive + '/archive', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+            const data = await res.json();
+            if (!data.success) throw new Error(data.message);
+            showToast('Course archived successfully');
+            setTimeout(() => location.reload(), 800);
+          } catch (err) {
+            showToast(err.message || 'Something went wrong', true);
+          }
+        });
+      });
+    </script>
+</body>
+
+</html>

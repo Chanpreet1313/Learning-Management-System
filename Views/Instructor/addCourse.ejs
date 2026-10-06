@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add New Course – EduLearn Instructor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+/* ══════════════════════════════════════════
+   ROOT & RESET
+══════════════════════════════════════════ */
+:root{
+  --sidebar:#0f1729;
+  --sidebar-w:200px;
+  --topbar-h:60px;
+  --bg:#f4f6fb;
+  --card:#fff;
+  --border:#e4e8f0;
+  --text:#1b2034;
+  --muted:#6b7799;
+  --purple:#5b52f5;
+  --purple-light:#eeedfe;
+  --blue:#3b82f6;
+  --green:#10b981;
+  --yellow:#f59e0b;
+  --red:#ef4444;
+  --r:12px;
+  --sh:0 2px 12px rgba(0,0,0,.06);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:var(--bg);color:var(--text);
+  display:flex;min-height:100vh;font-size:14px;
+}
+a{text-decoration:none;color:inherit}
+ul{list-style:none}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+input,select,textarea{font-family:inherit}
+
+/* ══════════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════════ */
+.sidebar{
+  width:var(--sidebar-w);background:var(--sidebar);
+  height:100vh;position:fixed;left:0;top:0;
+  display:flex;flex-direction:column;z-index:200;
+  overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.06) transparent;
+}
+.s-logo{
+  padding:.9rem .85rem;
+  display:flex;align-items:center;gap:.55rem;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  flex-shrink:0;
+}
+.s-logo-icon{
+  width:34px;height:34px;border-radius:9px;flex-shrink:0;
+  background:var(--purple);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:.85rem;
+}
+.s-logo-text .brand{font-size:.9rem;font-weight:800;color:#fff}
+.s-logo-text .sub{font-size:.58rem;color:rgba(255,255,255,.3);margin-top:1px}
+
+.s-nav{flex:1;padding:.65rem .55rem;display:flex;flex-direction:column;gap:1px}
+.s-section{
+  font-size:.58rem;font-weight:700;letter-spacing:1px;
+  color:rgba(255,255,255,.22);padding:.7rem .5rem .2rem;
+}
+.s-item{
+  display:flex;align-items:center;gap:.55rem;
+  padding:.52rem .65rem;border-radius:8px;
+  color:rgba(255,255,255,.5);font-size:.78rem;font-weight:500;
+  transition:all .16s;cursor:pointer;
+}
+.s-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.s-item.active{background:var(--purple);color:#fff}
+.s-item i{width:14px;text-align:center;font-size:.78rem;flex-shrink:0}
+
+.s-help{
+  margin:.65rem;border-radius:10px;padding:.85rem;
+  background:linear-gradient(135deg,#1e2a4a,#1a2240);
+  border:1px solid rgba(255,255,255,.08);flex-shrink:0;
+}
+.s-help-title{font-size:.76rem;font-weight:700;color:#fff;margin-bottom:.25rem}
+.s-help-desc{font-size:.67rem;color:rgba(255,255,255,.45);line-height:1.45;margin-bottom:.65rem}
+.s-help-btn{
+  width:100%;padding:.42rem;border-radius:8px;
+  background:var(--purple);color:#fff;
+  font-size:.72rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:.4rem;
+}
+
+.s-user{
+  padding:.75rem .85rem;
+  display:flex;align-items:center;gap:.6rem;
+  border-top:1px solid rgba(255,255,255,.07);
+  cursor:pointer;flex-shrink:0;
+}
+.s-user-av{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  background:var(--purple);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:.7rem;font-weight:700;
+}
+.s-user-name{font-size:.76rem;font-weight:700;color:#fff}
+.s-user-email{font-size:.62rem;color:rgba(255,255,255,.35)}
+.s-user i{color:rgba(255,255,255,.3);font-size:.6rem;margin-left:auto}
+
+/* ══════════════════════════════════════════
+   MAIN
+══════════════════════════════════════════ */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ── Topbar ── */
+.topbar{
+  height:var(--topbar-h);background:#fff;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 1.3rem;gap:.9rem;
+  position:sticky;top:0;z-index:100;
+}
+.menu-btn{background:none;color:var(--muted);font-size:.9rem;padding:.3rem;display:none}
+.tb-page{flex:1}
+.tb-page h1{font-size:1.05rem;font-weight:800;line-height:1.1}
+.breadcrumb{display:flex;align-items:center;gap:.35rem;font-size:.72rem;color:var(--muted);margin-top:2px}
+.breadcrumb a{color:var(--muted)}
+.breadcrumb a:hover{color:var(--purple)}
+.breadcrumb i{font-size:.55rem}
+.breadcrumb .cur{color:var(--text);font-weight:600}
+.breadcrumb .bc-arrow{font-size:.62rem;color:var(--purple)}
+
+.tb-right{display:flex;align-items:center;gap:.75rem}
+.tb-search{
+  display:flex;align-items:center;gap:.5rem;
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:9px;padding:.42rem .85rem;width:220px;
+}
+.tb-search i{color:var(--muted);font-size:.78rem}
+.tb-search input{background:none;border:none;outline:none;font-size:.78rem;color:var(--text);width:100%}
+.tb-search input::placeholder{color:var(--muted)}
+.tb-icon{
+  width:34px;height:34px;background:var(--bg);
+  border:1px solid var(--border);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--muted);font-size:.82rem;position:relative;
+}
+.tb-notif-badge{
+  position:absolute;top:-3px;right:-3px;
+  width:14px;height:14px;border-radius:50%;
+  background:var(--red);color:#fff;font-size:.5rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid #fff;
+}
+.create-btn{
+  display:flex;align-items:center;gap:.45rem;
+  padding:.45rem 1rem;border-radius:9px;
+  background:var(--purple);color:#fff;
+  font-size:.78rem;font-weight:700;
+  transition:background .16s;white-space:nowrap;
+}
+.create-btn:hover{background:#4a43e0}
+.tb-profile{
+  display:flex;align-items:center;gap:.5rem;
+  padding:.3rem .5rem;border-radius:8px;cursor:pointer;
+  transition:background .16s;
+}
+.tb-profile:hover{background:var(--bg)}
+.tb-profile-av{
+  width:30px;height:30px;border-radius:50%;
+  background:var(--purple);color:#fff;
+  font-size:.7rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.tb-profile-name{font-size:.78rem;font-weight:700}
+.tb-profile-role{font-size:.64rem;color:var(--muted)}
+.tb-profile i{color:var(--muted);font-size:.6rem}
+
+/* ══════════════════════════════════════════
+   CONTENT LAYOUT
+══════════════════════════════════════════ */
+.content{
+  padding:1.2rem 1.3rem;flex:1;
+  display:grid;
+  grid-template-columns:1fr 290px;
+  gap:1rem;align-items:start;
+}
+
+/* ══════════════════════════════════════════
+   FORM SECTIONS (left column)
+══════════════════════════════════════════ */
+.form-col{display:flex;flex-direction:column;gap:1rem}
+
+.form-section{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:1.2rem;box-shadow:var(--sh);
+}
+.fs-header{
+  display:flex;align-items:flex-start;gap:.65rem;margin-bottom:1.1rem;
+}
+.fs-icon{
+  width:34px;height:34px;border-radius:9px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:.85rem;
+}
+.fs-icon.purple{background:var(--purple-light);color:var(--purple)}
+.fs-icon.blue  {background:rgba(59,130,246,.1);color:var(--blue)}
+.fs-icon.green {background:rgba(16,185,129,.1);color:var(--green)}
+.fs-title{font-size:.92rem;font-weight:800;line-height:1.2}
+.fs-sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+
+/* Grid helpers */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.85rem}
+
+/* Field */
+.field{display:flex;flex-direction:column;gap:.32rem}
+.field label{
+  font-size:.76rem;font-weight:700;color:var(--text);
+  display:flex;align-items:center;gap:.3rem;
+}
+.field label .req{color:var(--red);font-size:.8rem}
+.field input,
+.field select,
+.field textarea{
+  width:100%;padding:.6rem .85rem;
+  border:1px solid var(--border);border-radius:9px;
+  font-size:.8rem;color:var(--text);background:#fff;
+  outline:none;transition:border .16s,box-shadow .16s;
+  -webkit-appearance:none;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus{
+  border-color:var(--purple);
+  box-shadow:0 0 0 3px rgba(91,82,245,.1);
+}
+.field input::placeholder,
+.field textarea::placeholder{color:var(--muted)}
+.field .hint{font-size:.68rem;color:var(--muted)}
+.field .char-count{font-size:.68rem;color:var(--muted);text-align:right}
+.field .prefix-wrap{
+  display:flex;align-items:center;
+  border:1px solid var(--border);border-radius:9px;overflow:hidden;
+  transition:border .16s,box-shadow .16s;
+}
+.field .prefix-wrap:focus-within{
+  border-color:var(--purple);
+  box-shadow:0 0 0 3px rgba(91,82,245,.1);
+}
+.field .prefix-wrap .pfx{
+  padding:.6rem .7rem;background:#f9fafb;
+  border-right:1px solid var(--border);
+  font-size:.78rem;color:var(--muted);font-weight:600;white-space:nowrap;
+}
+.field .prefix-wrap input{
+  border:none;box-shadow:none;border-radius:0;
+  flex:1;padding:.6rem .75rem;
+}
+.field .prefix-wrap input:focus{box-shadow:none;border:none}
+.field select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%236b7799' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right .75rem center;
+  padding-right:2.2rem;cursor:pointer;
+}
+
+/* Textarea */
+.field textarea{resize:vertical;min-height:100px;line-height:1.55}
+
+/* Rich text toolbar */
+.rte-toolbar{
+  display:flex;align-items:center;gap:2px;
+  padding:.5rem .65rem;
+  border:1px solid var(--border);border-bottom:none;
+  border-radius:9px 9px 0 0;background:#f9fafb;flex-wrap:wrap;
+}
+.rte-toolbar select{
+  border:1px solid var(--border);border-radius:6px;
+  padding:.3rem .55rem;font-size:.72rem;background:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%236b7799' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right .4rem center;
+  padding-right:1.6rem;cursor:pointer;color:var(--text);
+  -webkit-appearance:none;
+}
+.rte-sep{width:1px;height:18px;background:var(--border);margin:0 4px}
+.rte-btn{
+  width:26px;height:26px;border-radius:6px;background:none;border:none;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-size:.78rem;cursor:pointer;transition:all .14s;
+}
+.rte-btn:hover{background:var(--purple-light);color:var(--purple)}
+.rte-body{
+  border:1px solid var(--border);border-radius:0 0 9px 9px;
+  font-size:.8rem;color:var(--muted);
+  padding:.75rem;min-height:110px;background:#fff;
+  line-height:1.55;
+}
+.rte-body:focus{outline:none}
+[contenteditable="true"]:empty:before{
+  content:attr(data-placeholder);color:var(--muted);
+}
+.rte-wrap:focus-within .rte-toolbar{
+  border-color:var(--purple);
+}
+.rte-wrap:focus-within .rte-body{
+  border-color:var(--purple);
+  box-shadow:0 0 0 3px rgba(91,82,245,.1);
+}
+
+/* Tag input */
+.tag-input-wrap{
+  border:1px solid var(--border);border-radius:9px;
+  padding:.5rem .75rem;background:#fff;
+  min-height:42px;display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;
+  transition:border .16s,box-shadow .16s;cursor:text;
+}
+.tag-input-wrap:focus-within{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91,82,245,.1)}
+.tag-input-wrap input{
+  border:none;outline:none;font-size:.78rem;
+  color:var(--text);flex:1;min-width:120px;padding:0;
+  background:transparent;
+}
+.tag-item{
+  display:inline-flex;align-items:center;gap:.3rem;
+  background:var(--purple-light);color:var(--purple);
+  padding:.2rem .55rem;border-radius:6px;font-size:.72rem;font-weight:600;
+}
+.tag-item button{
+  background:none;color:var(--purple);font-size:.65rem;
+  opacity:.7;padding:0;line-height:1;
+}
+.tag-item button:hover{opacity:1}
+.add-tag-btn{
+  display:inline-flex;align-items:center;gap:.35rem;
+  padding:.38rem .8rem;border-radius:8px;
+  border:1.5px dashed var(--border);background:transparent;
+  font-size:.74rem;font-weight:700;color:var(--purple);
+  transition:all .16s;
+}
+.add-tag-btn:hover{border-color:var(--purple);background:var(--purple-light)}
+
+/* Curriculum section */
+.curriculum-empty{
+  border:1.5px dashed var(--border);border-radius:10px;
+  padding:2rem;text-align:center;
+}
+.curr-plus{
+  width:40px;height:40px;border-radius:50%;
+  background:var(--purple-light);color:var(--purple);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;margin:0 auto .7rem;
+}
+.curr-title{font-size:.82rem;font-weight:700;margin-bottom:.25rem}
+.curr-desc{font-size:.72rem;color:var(--muted)}
+
+/* ══════════════════════════════════════════
+   RIGHT COLUMN
+══════════════════════════════════════════ */
+.side-col{display:flex;flex-direction:column;gap:1rem;position:sticky;top:calc(var(--topbar-h) + 1.2rem)}
+
+.side-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:1.1rem;box-shadow:var(--sh);
+}
+.sc-title{font-size:.85rem;font-weight:800;margin-bottom:.25rem}
+.sc-sub{font-size:.7rem;color:var(--muted);margin-bottom:.9rem}
+
+/* Thumbnail upload zone */
+.upload-zone{
+  border:2px dashed var(--border);border-radius:10px;
+  padding:1.5rem .9rem;text-align:center;cursor:pointer;
+  transition:border .16s,background .16s;margin-bottom:.8rem;
+}
+.upload-zone:hover{border-color:var(--purple);background:var(--purple-light)}
+.upload-zone i{font-size:1.8rem;color:#c4c9df;display:block;margin-bottom:.6rem}
+.upload-zone .uz-cta{
+  font-size:.78rem;font-weight:700;color:var(--purple);display:block;margin-bottom:.25rem;
+}
+.upload-zone .uz-or{font-size:.7rem;color:var(--muted);margin-bottom:.2rem}
+.upload-zone .uz-hint{font-size:.67rem;color:var(--muted)}
+.thumb-preview{
+  border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#e8e6fd,#dbeafe);
+  aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;
+  margin-top:.6rem;position:relative;
+}
+.thumb-preview .play-btn{
+  width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.85);
+  display:flex;align-items:center;justify-content:center;color:var(--purple);font-size:.9rem;
+}
+
+/* Settings toggles */
+.setting-row{
+  display:flex;align-items:flex-start;gap:.65rem;
+  padding:.75rem 0;border-bottom:1px solid var(--border);
+}
+.setting-row:last-child{border-bottom:none;padding-bottom:0}
+.sr-body{flex:1;min-width:0}
+.sr-label{font-size:.78rem;font-weight:700;margin-bottom:2px;display:flex;align-items:center;gap:.4rem}
+.sr-desc{font-size:.68rem;color:var(--muted)}
+.sr-label .info-ic{color:var(--muted);font-size:.68rem;cursor:help}
+
+/* Toggle switch */
+.toggle{position:relative;display:inline-block;width:36px;height:20px;flex-shrink:0;margin-top:2px}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{
+  position:absolute;inset:0;background:#d1d5db;
+  border-radius:20px;cursor:pointer;transition:.2s;
+}
+.toggle-slider::before{
+  content:'';position:absolute;
+  width:14px;height:14px;left:3px;bottom:3px;
+  background:#fff;border-radius:50%;transition:.2s;
+}
+.toggle input:checked + .toggle-slider{background:var(--purple)}
+.toggle input:checked + .toggle-slider::before{transform:translateX(16px)}
+
+/* Visibility select */
+.visibility-sel{
+  width:100%;padding:.5rem .75rem;
+  border:1px solid var(--border);border-radius:8px;
+  font-size:.78rem;color:var(--text);background:#fff;
+  outline:none;cursor:pointer;margin-top:.55rem;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%236b7799' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right .65rem center;
+  padding-right:2rem;-webkit-appearance:none;
+  transition:border .16s;
+}
+.visibility-sel:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91,82,245,.1)}
+.vis-status{display:flex;align-items:center;gap:.4rem;margin-top:.55rem;font-size:.7rem;color:var(--muted)}
+.vis-dot{width:7px;height:7px;border-radius:50%;background:#94a3b8}
+.vis-dot.draft{background:#94a3b8}
+
+/* ══════════════════════════════════════════
+   BOTTOM ACTION BAR
+══════════════════════════════════════════ */
+.action-bar{
+  grid-column:1 / -1;
+  display:flex;align-items:center;justify-content:flex-end;gap:.75rem;
+  background:#fff;border-top:1px solid var(--border);
+  padding:.9rem 1.3rem;
+  position:sticky;bottom:0;z-index:50;
+  margin:0 -1.3rem -1.2rem;
+}
+.btn-cancel{
+  padding:.55rem 1.2rem;border-radius:9px;
+  font-size:.82rem;font-weight:700;
+  border:1px solid var(--border);background:#fff;color:var(--text);
+  transition:all .16s;
+}
+.btn-cancel:hover{background:var(--bg);border-color:#c4c9df}
+.btn-draft{
+  padding:.55rem 1.2rem;border-radius:9px;
+  font-size:.82rem;font-weight:700;
+  border:2px solid var(--purple);background:#fff;color:var(--purple);
+  transition:all .16s;
+}
+.btn-draft:hover{background:var(--purple-light)}
+.btn-publish{
+  display:flex;align-items:center;gap:.45rem;
+  padding:.55rem 1.3rem;border-radius:9px;
+  font-size:.82rem;font-weight:700;
+  background:var(--purple);color:#fff;
+  transition:background .16s;
+}
+.btn-publish:hover{background:#4a43e0}
+.btn-publish i{font-size:.75rem}
+
+/* ══════════════════════════════════════════
+   FLASH MESSAGES
+══════════════════════════════════════════ */
+#flash-wrap{
+  position:fixed;top:1rem;right:1.2rem;
+  z-index:9999;display:flex;flex-direction:column;gap:.55rem;
+  width:340px;pointer-events:none;
+}
+.flash{
+  background:#fff;border-radius:12px;
+  box-shadow:0 8px 28px rgba(0,0,0,.12);
+  display:flex;align-items:flex-start;gap:.7rem;
+  padding:.8rem .9rem;
+  border-left:3px solid var(--green);
+  pointer-events:all;
+  animation:fIn .35s cubic-bezier(.34,1.4,.64,1) both;
+}
+.flash.error{border-left-color:var(--red)}
+.flash.warning{border-left-color:var(--yellow)}
+@keyframes fIn{from{opacity:0;transform:translateX(110%)}to{opacity:1;transform:none}}
+.flash-icon{width:28px;height:28px;border-radius:7px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;
+  background:rgba(16,185,129,.1);color:var(--green)}
+.flash.error .flash-icon{background:rgba(239,68,68,.1);color:var(--red)}
+.flash-body{flex:1}
+.flash-title{font-size:.78rem;font-weight:700;margin-bottom:1px}
+.flash-msg{font-size:.72rem;color:var(--muted)}
+.flash-close{background:none;border:none;color:#aab;font-size:.68rem;padding:.1rem}
+.flash-close:hover{color:var(--text)}
+
+/* ══════════════════════════════════════════
+   MOBILE
+══════════════════════════════════════════ */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:190}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:transform .26s}
+  .sidebar.open{transform:none}
+  .sidebar-overlay.open{display:block}
+  .main{margin-left:0}
+  .menu-btn{display:flex}
+  .content{grid-template-columns:1fr}
+  .side-col{position:static}
+  .grid-3{grid-template-columns:1fr 1fr}
+  .action-bar{margin:0 -1.3rem -1.2rem}
+}
+@media(max-width:560px){
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .tb-search{display:none}
+  .create-btn{display:none}
+}
+  </style>
+</head>
+<body>
+
+<%
+  /*
+    ══════════════════════════════════════════
+    EXPECTED VARIABLES FROM EXPRESS ROUTE:
+    ──────────────────────────────────────────
+    instructor  = { name, email, initials, role }
+    categories  = [{ _id, name }]
+    flashMessages = [{ type: 'success'|'error'|'warning', title, message }]
+
+    OPTIONAL (if editing existing course):
+    course = { title, shortDescription, description, category, level, language,
+               price, discountPrice, duration, outcomes[], requirements[],
+               visibility, allowEnrollments, featured, completionCertificate }
+    ══════════════════════════════════════════
+  */
+  const _flashes = typeof flashMessages !== 'undefined' ? flashMessages : [];
+  const _cats    = typeof categories !== 'undefined' ? categories : [];
+  const _c       = typeof course !== 'undefined' ? course : {};
+  const _inst    = typeof instructor !== 'undefined' ? instructor : { name:'Instructor', email:'', initials:'I', role:'Instructor' };
+%>
+
+<!-- Flash toasts -->
+<div id="flash-wrap">
+  <% _flashes.forEach(function(f){ %>
+  <div class="flash <%= f.type || '' %>">
+    <div class="flash-icon">
+      <% if(f.type==='error'){ %><i class="fas fa-times-circle"></i>
+      <% } else if(f.type==='warning'){ %><i class="fas fa-exclamation-triangle"></i>
+      <% } else { %><i class="fas fa-check-circle"></i><% } %>
+    </div>
+    <div class="flash-body">
+      <div class="flash-title"><%= f.title %></div>
+      <div class="flash-msg"><%= f.message %></div>
+    </div>
+    <button class="flash-close" onclick="this.closest('.flash').remove()"><i class="fas fa-times"></i></button>
+  </div>
+  <% }) %>
+</div>
+
+<!-- Sidebar overlay -->
+<div class="sidebar-overlay" id="overlay" onclick="document.getElementById('sidebar').classList.remove('open');this.classList.remove('open')"></div>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="s-logo">
+    <div class="s-logo-icon"><i class="fas fa-graduation-cap"></i></div>
+    <div class="s-logo-text">
+      <div class="brand">EduLearn</div>
+      <div class="sub">Instructor Panel</div>
+    </div>
+  </div>
+
+  <nav class="s-nav">
+    <div class="s-section">TEACHING</div>
+    <a href="/instructor/instructor-dashboard"  class="s-item <%= page==='dashboard'?'active':'' %>"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="/instructor/courses"    class="s-item <%= page==='my-courses'?'active':'' %>"><i class="fas fa-book-open"></i> My Courses</a>
+    <a href="/instructor/courses/new" class="s-item <%= page==='add-course'?'active':'' %>"><i class="fas fa-plus-circle"></i> Add New Course</a>
+    <a href="/instructor/content"    class="s-item"><i class="fas fa-layer-group"></i> Manage Content</a>
+    <a href="/instructor/assignments" class="s-item"><i class="fas fa-tasks"></i> Assignments</a>
+    <a href="/instructor/quizzes"    class="s-item"><i class="fas fa-question-circle"></i> Quizzes</a>
+    <a href="/instructor/live"       class="s-item"><i class="fas fa-video"></i> Live Classes</a>
+
+    <div class="s-section">STUDENTS</div>
+    <a href="/instructor/students"          class="s-item"><i class="fas fa-users"></i> Students</a>
+    <a href="/instructor/students/enrolled" class="s-item"><i class="fas fa-user-check"></i> Enrolled Students</a>
+    <a href="/instructor/discussions"       class="s-item"><i class="fas fa-comments"></i> Discussions</a>
+    <a href="/instructor/reviews"           class="s-item"><i class="fas fa-star"></i> Reviews &amp; Ratings</a>
+
+    <div class="s-section">EARNINGS</div>
+    <a href="/instructor/earnings"     class="s-item"><i class="fas fa-chart-line"></i> Earnings</a>
+    <a href="/instructor/payouts"      class="s-item"><i class="fas fa-wallet"></i> Payouts</a>
+    <a href="/instructor/transactions" class="s-item"><i class="fas fa-receipt"></i> Transactions</a>
+
+    <div class="s-section">COMMUNICATION</div>
+    <a href="/instructor/announcements" class="s-item"><i class="fas fa-bullhorn"></i> Announcements</a>
+    <a href="/instructor/messages"      class="s-item"><i class="fas fa-envelope"></i> Messages</a>
+  </nav>
+
+  <!-- Help card -->
+  <div class="s-help">
+    <div class="s-help-title">Need Help?</div>
+    <div class="s-help-desc">Check our instructor guide to create amazing courses.</div>
+    <a href="/instructor/guide" class="s-help-btn"><i class="fas fa-external-link-alt"></i> View Guide</a>
+  </div>
+
+  <!-- Logged-in instructor -->
+  <div class="s-user">
+    <div class="s-user-av"><%= _inst.initials || _inst.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() %></div>
+    <div style="flex:1;min-width:0">
+      <div class="s-user-name"><%= _inst.name %></div>
+      <div class="s-user-email"><%= _inst.email %></div>
+    </div>
+    <i class="fas fa-chevron-up"></i>
+  </div>
+</aside>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<div class="main">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('open')">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div class="tb-page">
+      <h1>Add New Course</h1>
+      <div class="breadcrumb">
+        <a href="/instructor/instructor-dashboard">Dashboard</a>
+        <i class="fas fa-chevron-right bc-arrow"></i>
+        <span class="cur">Add New Course</span>
+        <i class="fas fa-chevron-down bc-arrow" style="margin-left:2px"></i>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-search">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search courses, students…"/>
+      </div>
+      <div class="tb-icon">
+        <i class="fas fa-bell"></i>
+        <span class="tb-notif-badge">3</span>
+      </div>
+      <div class="tb-icon"><i class="fas fa-comment-dots"></i></div>
+      <!-- <a href="/instructor/courses/new" class="create-btn">
+        <i class="fas fa-plus"></i> Create New Course
+      </a> -->
+      <div class="tb-profile">
+        <div class="tb-profile-av"><%= _inst.initials || _inst.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() %></div>
+        <div>
+          <div class="tb-profile-name"><%= _inst.name %></div>
+          <div class="tb-profile-role"><%= _inst.role || 'Instructor' %></div>
+        </div>
+        <i class="fas fa-chevron-down"></i>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ CONTENT ══ -->
+  <form class="content" id="courseForm" method="POST" action="/instructor/courses?_csrf=<%= csrfToken %>" enctype="multipart/form-data">
+  
+    <!-- ── LEFT COLUMN ── -->
+    <div class="form-col">
+
+      <!-- 1. Course Information -->
+      <div class="form-section">
+        <div class="fs-header">
+          <div class="fs-icon purple"><i class="fas fa-info-circle"></i></div>
+          <div>
+            <div class="fs-title">Course Information</div>
+            <div class="fs-sub">Provide the basic information about your course</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:.85rem">
+          <div class="field">
+            <label>Course Title <span class="req">*</span></label>
+            <input type="text" name="title" placeholder="Enter course title"
+                   value="<%= _c.title || '' %>" maxlength="120" required/>
+            <span class="hint">Choose a clear and descriptive title for your course</span>
+          </div>
+          <div class="field">
+            <label>Short Description <span class="req">*</span></label>
+            <textarea name="shortDescription" placeholder="Enter short description"
+                      maxlength="150" rows="3" id="shortDesc" required><%= _c.shortDescription || '' %></textarea>
+            <div style="display:flex;justify-content:space-between">
+              <span class="hint">Brief description of what students will learn (Max 150 characters)</span>
+              <span class="char-count" id="shortDescCount">0/150</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Course Description <span class="req">*</span></label>
+          <div class="rte-wrap">
+            <div class="rte-toolbar">
+              <select>
+                <option>Paragraph</option>
+                <option>Heading 1</option>
+                <option>Heading 2</option>
+                <option>Heading 3</option>
+              </select>
+              <div class="rte-sep"></div>
+              <button type="button" class="rte-btn" title="Bold" onclick="document.execCommand('bold')"><b>B</b></button>
+              <button type="button" class="rte-btn" title="Italic" onclick="document.execCommand('italic')"><i>I</i></button>
+              <button type="button" class="rte-btn" title="Underline" onclick="document.execCommand('underline')"><u>U</u></button>
+              <div class="rte-sep"></div>
+              <button type="button" class="rte-btn" title="Ordered List" onclick="document.execCommand('insertOrderedList')"><i class="fas fa-list-ol"></i></button>
+              <button type="button" class="rte-btn" title="Unordered List" onclick="document.execCommand('insertUnorderedList')"><i class="fas fa-list-ul"></i></button>
+              <button type="button" class="rte-btn" title="Align Left" onclick="document.execCommand('justifyLeft')"><i class="fas fa-align-left"></i></button>
+              <div class="rte-sep"></div>
+              <button type="button" class="rte-btn" title="Insert Image"><i class="fas fa-image"></i></button>
+              <button type="button" class="rte-btn" title="Insert Link"><i class="fas fa-link"></i></button>
+              <button type="button" class="rte-btn" title="Quote"><i class="fas fa-quote-right"></i></button>
+            </div>
+            <div class="rte-body" id="descEditor" contenteditable="true"
+                 data-placeholder="Describe your course in detail. What will students learn? What topics will be covered?"><%= _c.description || '' %></div>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span class="hint">Detailed description helps students understand your course better</span>
+            <span class="char-count" id="descCount">0/5000</span>
+          </div>
+          <!-- hidden textarea to carry value on submit -->
+          <textarea name="description" id="descHidden" style="display:none"></textarea>
+        </div>
+      </div>
+
+      <!-- 2. Course Details -->
+      <div class="form-section">
+        <div class="fs-header">
+          <div class="fs-icon blue"><i class="fas fa-sliders-h"></i></div>
+          <div>
+            <div class="fs-title">Course Details</div>
+            <div class="fs-sub">Set additional details for your course</div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:.85rem">
+          <div class="field">
+            <label>Category <span class="req">*</span></label>
+            <select name="category" required>
+              <option value="" disabled <%= !_c.category ? 'selected' : '' %>>Select category</option>
+
+  <option value="Web Development" <%= _c.category === 'Web Development' ? 'selected' : '' %>>
+    Web Development
+  </option>
+
+  <option value="Programming" <%= _c.category === 'Programming' ? 'selected' : '' %>>
+    Programming
+  </option>
+
+  <option value="Data Science" <%= _c.category === 'Data Science' ? 'selected' : '' %>>
+    Data Science
+  </option>
+
+  <option value="Database" <%= _c.category === 'Database' ? 'selected' : '' %>>
+    Database
+  </option>
+
+  <option value="Cyber Security" <%= _c.category === 'Cyber Security' ? 'selected' : '' %>>
+    Cyber Security
+  </option>
+
+  <option value="Cloud Computing" <%= _c.category === 'Cloud Computing' ? 'selected' : '' %>>
+    Cloud Computing
+  </option>
+
+  <option value="Artificial Intelligence" <%= _c.category === 'Artificial Intelligence' ? 'selected' : '' %>>
+    Artificial Intelligence & Machine Learning
+  </option>
+
+  <option value="DevOps" <%= _c.category === 'DevOps' ? 'selected' : '' %>>
+    DevOps
+  </option>
+
+  <option value="Mobile Development" <%= _c.category === 'Mobile Development' ? 'selected' : '' %>>
+    Mobile Development
+  </option>
+  
+            </select>
+          </div>
+          <div class="field">
+            <label>Level <span class="req">*</span></label>
+            <select name="level" required>
+              <option value="" disabled <%= !_c.level ? 'selected' : '' %>>Select level</option>
+              <option value="Beginner"     <%= _c.level==='Beginner'?'selected':'' %>>Beginner</option>
+              <option value="Intermediate" <%= _c.level==='Intermediate'?'selected':'' %>>Intermediate</option>
+              <option value="Advanced"     <%= _c.level==='Advanced'?'selected':'' %>>Advanced</option>
+              <option value="All Levels"   <%= _c.level==='All Levels'?'selected':'' %>>All Levels</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Language <span class="req">*</span></label>
+            <select name="language" required>
+              <option value="" disabled <%= !_c.language ? 'selected' : '' %>>Select language</option>
+              <option value="English" <%= _c.language==='English'?'selected':'' %>>English</option>
+              <option value="Hindi"   <%= _c.language==='Hindi'?'selected':'' %>>Hindi</option>
+              <option value="Punjabi" <%= _c.language==='Punjabi'?'selected':'' %>>Punjabi</option>
+              <option value="Other"   <%= _c.language==='Other'?'selected':'' %>>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:.85rem">
+          <div class="field">
+            <label>Price <span class="req">*</span></label>
+            <div class="prefix-wrap">
+              <span class="pfx">₹</span>
+              <input type="number" name="price" placeholder="0.00" min="0" step="0.01"
+                     value="<%= _c.price != null ? _c.price : '' %>"/>
+            </div>
+            <span class="hint">Set course price</span>
+          </div>
+          <div class="field">
+            <label>Discount Price</label>
+            <div class="prefix-wrap">
+              <span class="pfx">₹</span>
+              <input type="number" name="discountPrice" placeholder="0.00" min="0" step="0.01"
+                     value="<%= _c.discountPrice != null ? _c.discountPrice : '' %>"/>
+            </div>
+            <span class="hint">Leave empty if no discount</span>
+          </div>
+          <div class="field">
+  <label>Course Duration <span class="req">*</span></label>
+
+  <div style="display:flex; gap:10px;">
+    
+    <div style="flex:1;">
+      <input
+        type="number"
+        name="durationHours"
+        min="0"
+        placeholder="Hours"
+        value="<%= _c.durationHours || '' %>"
+      />
+    </div>
+
+    <div style="flex:1;">
+      <input
+        type="number"
+        name="durationMinutes"
+        min="0"
+        max="59"
+        placeholder="Minutes"
+        value="<%= _c.durationMinutes || '' %>"
+      />
+    </div>
+
+  </div>
+
+  <span class="hint">Enter course duration in hours and minutes</span>
+</div>
+        </div>
+
+        <!-- Outcomes -->
+        <div class="grid-2" style="margin-bottom:.85rem">
+          <div class="field">
+            <label>What will students learn?</label>
+            <div class="tag-input-wrap" id="outcomesWrap">
+              <% const _outcomes = _c.outcomes || []; %>
+              <% _outcomes.forEach(function(o){ %>
+                <span class="tag-item">
+                  <%= o %> <button type="button" onclick="removeTag(this)"><i class="fas fa-times"></i></button>
+                  <input type="hidden" name="outcomes[]" value="<%= o %>"/>
+                </span>
+              <% }) %>
+              <input type="text" placeholder="Add a learning outcome and press Enter" id="outcomeInput"/>
+            </div>
+            <span class="hint">Add key learning outcomes (Press Enter to add more)</span>
+            <button type="button" class="add-tag-btn" style="margin-top:.45rem" onclick="addTag('outcomeInput','outcomesWrap','outcomes[]')">
+              <i class="fas fa-plus"></i> Add Outcome
+            </button>
+          </div>
+          <div class="field">
+            <label>Requirements</label>
+            <div class="tag-input-wrap" id="reqsWrap">
+              <% const _reqs = _c.requirements || []; %>
+              <% _reqs.forEach(function(r){ %>
+                <span class="tag-item">
+                  <%= r %> <button type="button" onclick="removeTag(this)"><i class="fas fa-times"></i></button>
+                  <input type="hidden" name="requirements[]" value="<%= r %>"/>
+                </span>
+              <% }) %>
+              <input type="text" placeholder="Add a requirement and press Enter" id="reqInput"/>
+            </div>
+            <span class="hint">Add course requirements (Press Enter to add more)</span>
+            <button type="button" class="add-tag-btn" style="margin-top:.45rem" onclick="addTag('reqInput','reqsWrap','requirements[]')">
+              <i class="fas fa-plus"></i> Add Requirement
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 3. Curriculum Preview -->
+      <div class="form-section">
+        <div class="fs-header">
+          <div class="fs-icon green"><i class="fas fa-eye"></i></div>
+          <div>
+            <div class="fs-title">Curriculum Preview</div>
+            <div class="fs-sub">Add sections and lessons after creating the course</div>
+          </div>
+        </div>
+        <div class="curriculum-empty">
+          <div class="curr-plus"><i class="fas fa-plus"></i></div>
+          <div class="curr-title">Course curriculum will appear here</div>
+          <div class="curr-desc">Create the course first, then add sections and lessons</div>
+        </div>
+      </div>
+
+      <!-- Action Bar -->
+      <div class="action-bar">
+        <a href="/instructor/courses" class="btn-cancel">Cancel</a>
+        <button type="submit" name="action" value="draft" class="btn-draft">Save as Draft</button>
+        <button type="submit" name="action" value="publish" class="btn-publish">
+          Publish Course <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+
+    </div><!-- /form-col -->
+
+    <!-- ── RIGHT COLUMN ── -->
+    <div class="side-col">
+
+      <!-- Thumbnail -->
+      <div class="side-card">
+        <div class="sc-title">Course Thumbnail</div>
+        <div class="sc-sub">Upload an attractive image for your course</div>
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('thumbInput').click()">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <span class="uz-cta">Click to upload image</span>
+          <span class="uz-or">or drag and drop</span>
+          <span class="uz-hint">PNG, JPG or WEBP (Max 5MB)</span>
+        </div>
+        <input type="file" id="thumbInput" name="thumbnail" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="previewThumb(this)"/>
+
+        <div style="margin-top:.1rem">
+          <div style="font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:.45rem">Preview</div>
+          <div class="thumb-preview" id="thumbPreview">
+            <div class="play-btn"><i class="fas fa-play"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Course Settings -->
+      <div class="side-card">
+        <div class="fs-header" style="margin-bottom:.75rem">
+          <div class="fs-icon purple" style="flex-shrink:0"><i class="fas fa-cog"></i></div>
+          <div>
+            <div class="fs-title">Course Settings</div>
+            <div class="fs-sub">Configure course settings</div>
+          </div>
+        </div>
+
+        <!-- Visibility -->
+        <div class="setting-row">
+          <div class="sr-body">
+            <div class="sr-label">
+              Course Visibility
+              <i class="fas fa-info-circle info-ic" title="Control who can see your course"></i>
+            </div>
+            <select class="visibility-sel" name="visibility" id="visSelect" onchange="updateVisStatus()">
+              <option value="draft"    <%= (!_c.visibility || _c.visibility==='draft')   ?'selected':'' %>>Draft</option>
+              <option value="public"   <%= _c.visibility==='public'   ?'selected':'' %>>Public</option>
+              <option value="private"  <%= _c.visibility==='private'  ?'selected':'' %>>Private</option>
+              <option value="unlisted" <%= _c.visibility==='unlisted' ?'selected':'' %>>Unlisted</option>
+            </select>
+            <div class="vis-status">
+              <span class="vis-dot" id="visDot"></span>
+              <span id="visDesc">Draft courses are only visible to you</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Allow Enrollments -->
+        <div class="setting-row">
+          <div class="sr-body">
+            <div class="sr-label">Allow Enrollments</div>
+            <div class="sr-desc">Students can enroll in this course</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" name="allowEnrollments" value="true"
+                   <%= (!_c || _c.allowEnrollments !== false) ? 'checked' : '' %>>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Featured Course -->
+        <div class="setting-row">
+          <div class="sr-body">
+            <div class="sr-label">Featured Course</div>
+            <div class="sr-desc">Display this course as featured</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" name="featured" value="true"
+                   <%= _c.featured ? 'checked' : '' %>>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Completion Certificate -->
+        <div class="setting-row">
+          <div class="sr-body">
+            <div class="sr-label">Completion Certificate</div>
+            <div class="sr-desc">Provide certificate on course completion</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" name="completionCertificate" value="true"
+                   <%= (!_c || _c.completionCertificate !== false) ? 'checked' : '' %>>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+      </div><!-- /course settings -->
+    </div><!-- /side-col -->
+
+  </form>
+</div><!-- /main -->
+
+<!-- ══════════════ SCRIPTS ══════════════ -->
+<script>
+/* ── Short description char counter ── */
+const shortDesc = document.getElementById('shortDesc');
+const shortDescCount = document.getElementById('shortDescCount');
+function updateShortCount(){
+  const l = shortDesc.value.length;
+  shortDescCount.textContent = l + '/150';
+  shortDescCount.style.color = l > 140 ? 'var(--red)' : 'var(--muted)';
+}
+shortDesc.addEventListener('input', updateShortCount);
+updateShortCount();
+
+/* ── Rich text editor char counter ── */
+const descEditor = document.getElementById('descEditor');
+const descCount  = document.getElementById('descCount');
+const descHidden = document.getElementById('descHidden');
+function updateDescCount(){
+  const txt = descEditor.innerText || '';
+  const l = txt.length;
+  descCount.textContent = l + '/5000';
+  descCount.style.color = l > 4800 ? 'var(--red)' : 'var(--muted)';
+  descHidden.value = descEditor.innerHTML;
+}
+descEditor.addEventListener('input', updateDescCount);
+updateDescCount();
+
+/* Sync hidden textarea before submit */
+document.getElementById('courseForm').addEventListener('submit', function(){
+  descHidden.value = descEditor.innerHTML;
+});
+
+/* ── Tag inputs ── */
+function addTag(inputId, wrapId, fieldName){
+  const input = document.getElementById(inputId);
+  const wrap  = document.getElementById(wrapId);
+  const val   = input.value.trim();
+  if(!val) return;
+  const span = document.createElement('span');
+  span.className = 'tag-item';
+  span.innerHTML = `${val} <button type="button" onclick="removeTag(this)"><i class="fas fa-times"></i></button><input type="hidden" name="${fieldName}" value="${val}"/>`;
+  wrap.insertBefore(span, input);
+  input.value = '';
+  input.focus();
+}
+function removeTag(btn){ btn.closest('.tag-item').remove(); }
+
+document.getElementById('outcomeInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ e.preventDefault(); addTag('outcomeInput','outcomesWrap','outcomes[]'); }
+});
+document.getElementById('reqInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ e.preventDefault(); addTag('reqInput','reqsWrap','requirements[]'); }
+});
+
+/* ── Thumbnail drag & drop + preview ── */
+const uploadZone = document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover', e=>{ e.preventDefault(); uploadZone.style.borderColor='var(--purple)'; uploadZone.style.background='var(--purple-light)'; });
+uploadZone.addEventListener('dragleave', ()=>{ uploadZone.style.borderColor=''; uploadZone.style.background=''; });
+uploadZone.addEventListener('drop', e=>{
+  e.preventDefault();
+  uploadZone.style.borderColor=''; uploadZone.style.background='';
+  const file = e.dataTransfer.files[0];
+  if(file && file.type.startsWith('image/')){ showThumbPreview(file); }
+});
+function previewThumb(input){
+  if(input.files && input.files[0]) showThumbPreview(input.files[0]);
+}
+function showThumbPreview(file){
+  const reader = new FileReader();
+  reader.onload = e=>{
+    const prev = document.getElementById('thumbPreview');
+    prev.style.background = 'none';
+    prev.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:10px" alt="thumbnail"/>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ── Visibility status dot ── */
+const visMap = {
+  draft:    { color:'#94a3b8', text:'Draft courses are only visible to you' },
+  public:   { color:'var(--green)', text:'Visible to everyone on the platform' },
+  private:  { color:'var(--red)',   text:'Only accessible via direct link' },
+  unlisted: { color:'var(--yellow)','text':'Hidden from listings, accessible via link' }
+};
+function updateVisStatus(){
+  const val = document.getElementById('visSelect').value;
+  const d   = visMap[val] || visMap.draft;
+  document.getElementById('visDot').style.background = d.color;
+  document.getElementById('visDesc').textContent = d.text;
+}
+updateVisStatus();
+
+/* ── Flash auto-dismiss ── */
+document.querySelectorAll('.flash').forEach((f,i)=>{
+  setTimeout(()=>{ if(f.isConnected){ f.style.opacity='0'; f.style.transform='translateX(110%)'; setTimeout(()=>f.remove(),300); } }, 5000 + i*500);
+});
+</script>
+</body>
+</html>

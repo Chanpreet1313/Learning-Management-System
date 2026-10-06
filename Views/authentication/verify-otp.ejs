@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Your Email | EduLearn</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --indigo:       #3b2fd4;
+      --indigo-dark:  #2a1fa8;
+      --indigo-deep:  #1a0e7a;
+      --cyan:         #00d4ff;
+      --teal:         #0ff5c8;
+      --white:        #ffffff;
+      --text-muted:   #6b7280;
+      --border:       #e5e7eb;
+      --radius-card:  24px;
+      --radius-btn:   14px;
+      --shadow-card:  0 32px 80px rgba(0,0,0,.18);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a0e7a 0%, #2a1fa8 40%, #3b2fd4 70%, #1e3a8a 100%);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── decorative blobs ── */
+    body::before, body::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    body::before {
+      width: 520px; height: 520px;
+      background: rgba(59,47,212,.55);
+      top: -120px; right: 38%;
+      filter: blur(0);
+    }
+    body::after {
+      width: 200px; height: 200px;
+      background: var(--teal);
+      bottom: 60px; right: 46%;
+      opacity: .85;
+    }
+
+    /* dot-grid pattern */
+    .dot-grid {
+      position: absolute;
+      top: 30px; right: 42%;
+      width: 160px; height: 160px;
+      background-image: radial-gradient(circle, rgba(255,255,255,.28) 1.5px, transparent 1.5px);
+      background-size: 18px 18px;
+      pointer-events: none;
+    }
+
+    /* paper-plane SVG decoration */
+    .plane {
+      position: absolute;
+      top: 110px; left: 40%;
+      opacity: .9;
+      pointer-events: none;
+    }
+
+    /* ── two-column wrapper ── */
+    .page {
+      display: flex;
+      align-items: center;
+      width: 980px;
+      max-width: 97vw;
+      gap: 52px;
+      position: relative;
+      z-index: 1;
+      padding: 28px 20px;
+    }
+
+    /* ── left panel ── */
+    .left {
+      flex: 1;
+      color: var(--white);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 48px;
+    }
+    .logo svg { width: 42px; height: 42px; }
+    .logo-text { font-size: 1.5rem; font-weight: 800; letter-spacing: -.5px; }
+    .logo-text span { color: var(--cyan); }
+    .logo-tagline { font-size: .68rem; letter-spacing: 2.5px; color: rgba(255,255,255,.6); margin-top: 2px; }
+
+    .hero-title {
+      font-size: 2.6rem;
+      font-weight: 800;
+      line-height: 1.18;
+      margin-bottom: 18px;
+      letter-spacing: -.5px;
+    }
+    .hero-title .accent { color: var(--cyan); }
+
+    .hero-sub {
+      font-size: .95rem;
+      color: rgba(255,255,255,.75);
+      line-height: 1.7;
+      max-width: 320px;
+      margin-bottom: 40px;
+    }
+
+    /* features row */
+    .features {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+    .feat {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .feat-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .feat-icon.shield  { background: rgba(99,102,241,.45); }
+    .feat-icon.bolt    { background: rgba(6,182,212,.35); }
+    .feat-icon.check   { background: rgba(16,185,129,.35); }
+    .feat-label  { font-size: .78rem; font-weight: 700; }
+    .feat-detail { font-size: .72rem; color: rgba(255,255,255,.6); max-width: 88px; line-height: 1.4; }
+
+    /* social proof */
+    .proof {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 16px;
+      padding: 14px 18px;
+      backdrop-filter: blur(6px);
+      max-width: 320px;
+    }
+    .avatars { display: flex; }
+    .avatars img {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 2px solid var(--indigo);
+      margin-left: -10px;
+      object-fit: cover;
+    }
+    .avatars img:first-child { margin-left: 0; }
+    .proof-divider { width: 1px; height: 34px; background: rgba(255,255,255,.25); }
+    .proof-text { font-size: .8rem; }
+    .stars { color: #fbbf24; font-size: .85rem; letter-spacing: 1px; }
+    .proof-count { font-weight: 700; font-size: .82rem; }
+
+    /* ── right card ── */
+    .card {
+      width: 400px;
+      min-width: 340px;
+      background: var(--white);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 44px 40px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* envelope illustration */
+    .envelope-wrap {
+      width: 88px; height: 88px;
+      background: #f0f1ff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px;
+      position: relative;
+    }
+    .envelope-wrap svg { width: 52px; height: 52px; }
+    .badge-check {
+      position: absolute;
+      bottom: 4px; right: 4px;
+      width: 22px; height: 22px;
+      background: #10b981;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--white);
+    }
+    .badge-check svg { width: 11px; height: 11px; }
+
+    /* dot accents around envelope */
+    .dot { position: absolute; border-radius: 50%; }
+
+    .card-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 8px;
+      letter-spacing: -.4px;
+    }
+    .card-sub {
+      font-size: .85rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .card-email {
+      font-size: .88rem;
+      font-weight: 700;
+      color: var(--indigo);
+      margin-bottom: 28px;
+    }
+
+    /* OTP inputs */
+    .otp-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .otp-input {
+      width: 52px; height: 58px;
+      border: 1.8px solid var(--border);
+      border-radius: 12px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-align: center;
+      color: #111827;
+      background: #fafafa;
+      outline: none;
+      font-family: inherit;
+      transition: border-color .18s, box-shadow .18s, background .18s;
+      caret-color: var(--indigo);
+    }
+    .otp-input:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(59,47,212,.15);
+      background: var(--white);
+    }
+    .otp-input.filled {
+      border-color: var(--indigo);
+      background: var(--white);
+    }
+    .otp-input.error {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239,68,68,.12);
+    }
+
+    /* timer */
+    .timer {
+      font-size: .83rem;
+      color: var(--text-muted);
+      margin-bottom: 26px;
+    }
+    .timer span { color: var(--indigo); font-weight: 700; }
+
+    /* primary button */
+    .btn-verify {
+      width: 100%;
+      padding: 16px 0;
+      background: var(--indigo);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius-btn);
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      letter-spacing: .2px;
+      transition: background .18s, transform .12s, box-shadow .18s;
+      box-shadow: 0 6px 24px rgba(59,47,212,.35);
+      margin-bottom: 22px;
+    }
+    .btn-verify:hover  { background: var(--indigo-dark); box-shadow: 0 8px 28px rgba(59,47,212,.45); }
+    .btn-verify:active { transform: scale(.985); }
+    .btn-verify .arrow { font-size: 1.1rem; }
+
+    /* divider */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 18px;
+    }
+
+    .resend-label {
+      font-size: .82rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .btn-resend {
+      background: none; border: none;
+      color: var(--indigo);
+      font-size: .88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      margin-bottom: 14px;
+      transition: opacity .15s;
+    }
+    .btn-resend:hover { opacity: .75; }
+
+    .btn-back {
+      background: none; border: none;
+      color: var(--text-muted);
+      font-size: .84rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      transition: color .15s;
+    }
+    .btn-back:hover { color: #111827; }
+
+    /* success toast */
+    .toast {
+      position: fixed;
+      bottom: 32px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #10b981;
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 40px;
+      font-size: .88rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(16,185,129,.4);
+      transition: transform .4s cubic-bezier(.34,1.56,.64,1), opacity .35s;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 99;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* error message */
+    .error-msg {
+      font-size: .78rem;
+      color: #ef4444;
+      margin-top: -10px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    @media (max-width: 780px) {
+      .page { flex-direction: column; gap: 28px; }
+      .left  { text-align: center; align-items: center; display: flex; flex-direction: column; }
+      .hero-sub { max-width: 100%; }
+      .card { width: 100%; min-width: unset; padding: 36px 22px 28px; }
+      .dot-grid, .plane { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="dot-grid"></div>
+
+<!-- paper plane -->
+<svg class="plane" width="56" height="56" viewBox="0 0 56 56" fill="none">
+  <path d="M8 28 L48 8 L36 48 L26 34 Z" fill="rgba(255,255,255,.9)"/>
+  <path d="M26 34 L30 26 L36 48 Z" fill="rgba(255,255,255,.5)"/>
+</svg>
+
+<div class="page">
+
+  <!-- ════ LEFT ════ -->
+  <div class="left">
+
+    <div class="logo">
+      <svg viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="42" height="42" rx="10" fill="rgba(255,255,255,.12)"/>
+        <path d="M9 16 L21 10 L33 16 L21 22 Z" fill="white"/>
+        <path d="M9 22 L21 28 L33 22" stroke="white" stroke-width="2" fill="none"/>
+        <path d="M9 28 L21 34 L33 28" stroke="rgba(255,255,255,.6)" stroke-width="2" fill="none"/>
+      </svg>
+      <div>
+        <div class="logo-text">Edu<span>Learn</span></div>
+        <div class="logo-tagline">LEARN · GROW · ACHIEVE</div>
+      </div>
+    </div>
+
+    <h1 class="hero-title">
+      One Step Closer<br>
+      to Your Learning<br>
+      <span class="accent">Journey</span>
+    </h1>
+    <p class="hero-sub">Enter the verification code sent to your email address to secure your account and continue learning.</p>
+
+    <div class="features">
+      <div class="feat">
+        <div class="feat-icon shield">🔒</div>
+        <div class="feat-label">Secure &amp; Safe</div>
+        <div class="feat-detail">Your security is our priority</div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon bolt">⚡</div>
+        <div class="feat-label">Quick Verification</div>
+        <div class="feat-detail">Fast and easy verification process</div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon check">✅</div>
+        <div class="feat-label">Almost Done</div>
+        <div class="feat-detail">You're just one step away!</div>
+      </div>
+    </div>
+
+    <div class="proof">
+      <div class="avatars">
+        <img src="https://i.pravatar.cc/60?img=47" alt="learner">
+        <img src="https://i.pravatar.cc/60?img=32" alt="learner">
+        <img src="https://i.pravatar.cc/60?img=26" alt="learner">
+        <img src="https://i.pravatar.cc/60?img=12" alt="learner">
+      </div>
+      <div class="proof-divider"></div>
+      <div class="proof-text">
+        <div class="stars">★★★★☆</div>
+        <div class="proof-count">Join 50K+ learners<br>achieving their goals</div>
+      </div>
+    </div>
+
+  </div><!-- /left -->
+
+  <!-- ════ RIGHT CARD ════ -->
+  <div class="card">
+
+    <div class="envelope-wrap">
+      <!-- envelope SVG -->
+      <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="12" width="44" height="32" rx="5" fill="#6366f1" opacity=".18"/>
+        <rect x="4" y="12" width="44" height="32" rx="5" stroke="#6366f1" stroke-width="2" fill="none"/>
+        <path d="M4 17 L26 30 L48 17" stroke="#6366f1" stroke-width="2" fill="none"/>
+        <rect x="14" y="20" width="14" height="2" rx="1" fill="#6366f1" opacity=".55"/>
+        <rect x="14" y="25" width="10" height="2" rx="1" fill="#6366f1" opacity=".4"/>
+      </svg>
+      <div class="badge-check">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M2 6 L5 9 L10 3" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+
+    <h2 class="card-title">Verify Your Email</h2>
+    <p class="card-sub">Enter the 6-digit code sent to</p>
+    <p class="card-email"><%= email %></p>
+
+    <form id="otpForm" action="/auth/verify-otp" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="otp-row" id="otpRow">
+        <% for(let i = 0; i < 6; i++) { %>
+          <input
+            class="otp-input"
+            type="text"
+            inputmode="numeric"
+            maxlength="1"
+            name="otp[<%= i %>]"
+            id="otp-<%= i %>"
+            autocomplete="<%= i === 0 ? 'one-time-code' : 'off' %>"
+            aria-label="OTP digit <%= i + 1 %>"
+          />
+        <% } %>
+      </div>
+
+      <p class="error-msg" id="errorMsg">
+        <% if (typeof error !== 'undefined' && error) { %>
+          <%= error %>
+        <% } %>
+      </p>
+
+      <p class="timer">Code expires in <span id="countdown"><%= typeof timer !== 'undefined' ? timer : '02:45' %></span></p>
+
+      <button type="submit" class="btn-verify" id="verifyBtn">
+        Verify &amp; Continue <span class="arrow">→</span>
+      </button>
+    </form>
+
+    <div class="divider"></div>
+
+    <p class="resend-label">Didn't receive the code?</p>
+
+    <form action="/resend-otp" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="btn-resend">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+          <path d="M13 7.5A5.5 5.5 0 0 1 2.5 10M2 13v-3h3M2 7.5A5.5 5.5 0 0 1 12.5 5M13 2v3h-3" stroke="#3b2fd4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Resend Code
+      </button>
+    </form>
+
+    <button class="btn-back" onclick="history.back()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M9 2 L4 7 L9 12" stroke="#6b7280" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Back to Login
+    </button>
+
+  </div><!-- /card -->
+
+</div><!-- /page -->
+
+<div class="toast" id="toast">✓ Email verified successfully!</div>
+
+<script>
+  /* ── OTP auto-advance & backspace ── */
+  const inputs = Array.from(document.querySelectorAll('.otp-input'));
+
+  inputs.forEach((inp, idx) => {
+    inp.addEventListener('input', e => {
+      const val = e.target.value.replace(/\D/g,'');
+      inp.value = val.slice(-1);
+      if (val && idx < inputs.length - 1) inputs[idx + 1].focus();
+      inp.classList.toggle('filled', !!inp.value);
+    });
+
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !inp.value && idx > 0) {
+        inputs[idx - 1].focus();
+        inputs[idx - 1].value = '';
+        inputs[idx - 1].classList.remove('filled');
+      }
+    });
+
+    inp.addEventListener('paste', e => {
+      e.preventDefault();
+      const paste = (e.clipboardData || window.clipboardData)
+                      .getData('text').replace(/\D/g,'').slice(0,6);
+      paste.split('').forEach((ch, i) => {
+        if (inputs[i]) { inputs[i].value = ch; inputs[i].classList.add('filled'); }
+      });
+      const next = inputs[Math.min(paste.length, inputs.length - 1)];
+      if (next) next.focus();
+    });
+  });
+
+  /* ── countdown timer ── */
+  (function() {
+    const el = document.getElementById('countdown');
+    const initText = el.textContent.trim();
+    const parts = initText.split(':');
+    let secs = parseInt(parts[0]) * 60 + parseInt(parts[1]);
+
+    const tick = setInterval(() => {
+      if (--secs <= 0) {
+        clearInterval(tick);
+        el.textContent = '00:00';
+        el.style.color = '#ef4444';
+        return;
+      }
+      const m = String(Math.floor(secs / 60)).padStart(2,'0');
+      const s = String(secs % 60).padStart(2,'0');
+      el.textContent = m + ':' + s;
+    }, 1000);
+  })();
+
+  /* ── client-side validation ── */
+  document.getElementById('otpForm').addEventListener('submit', function(e) {
+    const filled = inputs.every(i => i.value.trim() !== '');
+    const errMsg = document.getElementById('errorMsg');
+    if (!filled) {
+      e.preventDefault();
+      inputs.forEach(i => { if (!i.value) i.classList.add('error'); });
+      errMsg.textContent = 'Please enter all 6 digits.';
+      errMsg.style.display = 'block';
+      return;
+    }
+    inputs.forEach(i => i.classList.remove('error'));
+    errMsg.style.display = 'none';
+  });
+
+  inputs.forEach(i => i.addEventListener('input', () => i.classList.remove('error')));
+
+  /* ── show toast if ?verified=1 in URL ── */
+  if (new URLSearchParams(location.search).get('verified') === '1') {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  /* show server-side error if present */
+  const errEl = document.getElementById('errorMsg');
+  if (errEl.textContent.trim()) errEl.style.display = 'block';
+</script>
+
+</body>
+</html>

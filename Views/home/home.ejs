@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduLearn – Learn Anytime, Anywhere</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:   #0d1b3e;
+      --blue:   #2563eb;
+      --yellow: #f59e0b;
+      --light:  #f0f4ff;
+      --white:  #ffffff;
+      --text:   #1e293b;
+      --muted:  #64748b;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--white); color: var(--text); overflow-x: hidden; }
+
+    /* ── NAVBAR ─────────────────────────────────── */
+    nav {
+      background: var(--navy); display: flex; align-items: center;
+      justify-content: space-between; padding: 0 5%; height: 70px;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .logo-icon {
+      background: var(--blue); width: 42px; height: 42px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--white);
+    }
+    .logo-text .brand { font-size: 22px; font-weight: 800; color: var(--white); white-space: nowrap; letter-spacing: -.3px; }
+    .logo-text .brand span { color: #f97316; }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a { color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--yellow); }
+    .nav-actions { display: flex; align-items: center; gap: 14px; }
+    .icon-btn { background: none; border: none; cursor: pointer; color: #cbd5e1; font-size: 18px; transition: color .2s; }
+    .icon-btn:hover { color: var(--yellow); }
+    .btn-login {
+      border: 1.5px solid #475569; background: transparent; color: var(--white);
+      padding: 8px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color .2s, color .2s;
+    }
+    .btn-login:hover { border-color: var(--yellow); color: var(--yellow); }
+    .btn-signup {
+      background: var(--yellow); color: var(--navy); border: none;
+      padding: 9px 22px; border-radius: 8px; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: opacity .2s, transform .15s;
+    }
+    .btn-signup:hover { opacity: .9; transform: translateY(-1px); }
+
+    /* ── HERO ───────────────────────────────────── */
+    .hero {
+      background: var(--light); min-height: 520px;
+      display: flex; align-items: center; padding: 60px 5% 0;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: 40px; right: 38%;
+      width: 120px; height: 120px;
+      background-image: radial-gradient(circle, #94a3b8 1.5px, transparent 1.5px);
+      background-size: 14px 14px; opacity: .4; pointer-events: none;
+    }
+    .hero-left { flex: 1; max-width: 560px; z-index: 2; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--white); border: 1px solid #e2e8f0; border-radius: 50px;
+      padding: 6px 14px; font-size: 11px; font-weight: 700;
+      letter-spacing: .08em; color: var(--blue); text-transform: uppercase; margin-bottom: 22px;
+    }
+    .badge i { color: var(--yellow); }
+    .hero h1 { font-size: clamp(36px,5vw,56px); font-weight: 800; line-height: 1.12; color: var(--navy); }
+    .hero h1 .accent { color: var(--blue); }
+    .hero > .hero-left > p { color: var(--muted); font-size: 16px; line-height: 1.65; max-width: 420px; margin: 18px 0 32px; }
+    .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+    .btn-primary {
+      background: var(--navy); color: var(--white); border: none;
+      padding: 14px 28px; border-radius: 10px; font-size: 15px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background .2s, transform .15s;
+    }
+    .btn-primary:hover { background: var(--blue); transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent; color: var(--navy); border: 1.5px solid #cbd5e1;
+      padding: 13px 26px; border-radius: 10px; font-size: 15px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: border-color .2s, color .2s;
+    }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+    .student-count { display: flex; align-items: center; gap: 10px; margin-top: 26px; }
+    .avatars { display: flex; }
+    .avatars img {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 2px solid var(--white); margin-left: -8px; object-fit: cover;
+    }
+    .avatars img:first-child { margin-left: 0; }
+    .student-count p { font-size: 13.5px; color: var(--muted); }
+    .student-count strong { color: var(--blue); }
+    .hero-right { flex: 1; display: flex; justify-content: flex-end; align-items: flex-end; position: relative; min-height: 420px; }
+    .hero-img-wrap { width: min(480px, 90%); height: 420px; border-radius: 24px 24px 0 0; overflow: hidden; }
+    .hero-img-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .video-card {
+      position: absolute; top: 40px; left: -30px;
+      background: var(--white); border-radius: 14px; padding: 14px 18px;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.12);
+      animation: floatCard 3s ease-in-out infinite; cursor: pointer;
+    }
+    @keyframes floatCard { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+    .play-btn {
+      width: 44px; height: 44px; background: var(--blue); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; color: var(--white); font-size: 16px; flex-shrink: 0;
+    }
+    .video-card p { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+    .video-card span { font-size: 12px; color: var(--muted); }
+
+    /* ── FEATURES STRIP ─────────────────────────── */
+    .features-strip {
+      background: var(--white); border: 1px solid #e2e8f0; border-radius: 18px;
+      margin: -30px 5% 0; position: relative; z-index: 10;
+      display: flex; flex-wrap: wrap; justify-content: space-around;
+      padding: 28px 20px; box-shadow: 0 4px 24px rgba(0,0,0,.06);
+    }
+    .feature-item {
+      display: flex; align-items: center; gap: 14px; padding: 10px 16px;
+      transition: transform .2s;
+    }
+    .feature-item:hover { transform: translateY(-3px); }
+    .feature-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .fi-blue   { background: #dbeafe; color: #2563eb; }
+    .fi-green  { background: #dcfce7; color: #16a34a; }
+    .fi-purple { background: #ede9fe; color: #7c3aed; }
+    .fi-yellow { background: #fef9c3; color: #b45309; }
+    .fi-pink   { background: #fce7f3; color: #db2777; }
+    .feature-item h4 { font-size: 14px; font-weight: 700; margin-bottom: 2px; color: var(--navy); }
+    .feature-item p  { font-size: 12px; color: var(--muted); }
+
+    /* ── STATS ──────────────────────────────────── */
+    .stats {
+      background: var(--navy); margin-top: 60px; padding: 40px 5%;
+      display: flex; flex-wrap: wrap; justify-content: space-around; gap: 24px;
+    }
+    .stat-item { display: flex; align-items: center; gap: 16px; }
+    .stat-item i { font-size: 36px; color: #3b82f6; }
+    .stat-item h3 { font-size: 28px; font-weight: 800; color: var(--white); }
+    .stat-item p  { font-size: 13px; color: #94a3b8; font-weight: 500; }
+    .stat-divider { width: 1px; background: #1e3a5f; align-self: stretch; }
+
+    /* ── SHARED LAYOUT ───────────────────────────── */
+    .section { padding: 80px 5%; }
+    .section-header { text-align: center; margin-bottom: 50px; }
+    .section-tag {
+      display: inline-block; background: #dbeafe; color: var(--blue);
+      font-size: 11px; font-weight: 700; letter-spacing: .09em;
+      text-transform: uppercase; border-radius: 50px; padding: 5px 14px; margin-bottom: 14px;
+    }
+    .section-header h2 { font-size: clamp(26px,4vw,38px); font-weight: 800; color: var(--navy); line-height: 1.2; }
+    .section-header p  { color: var(--muted); font-size: 15px; max-width: 500px; margin: 10px auto 0; line-height: 1.7; }
+
+    /* ── POPULAR COURSES ────────────────────────── */
+    .courses-section { background: var(--light); }
+    .tabs { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+    .tab-btn {
+      padding: 8px 20px; border-radius: 50px; border: 1.5px solid #e2e8f0;
+      background: var(--white); font-size: 13px; font-weight: 600; cursor: pointer;
+      color: var(--muted); transition: all .2s;
+    }
+    .tab-btn:hover, .tab-btn.active { background: var(--blue); color: var(--white); border-color: var(--blue); }
+    .courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 24px; }
+    .course-card {
+      background: var(--white); border-radius: 16px; overflow: hidden;
+      box-shadow: 0 2px 16px rgba(0,0,0,.06); transition: transform .25s, box-shadow .25s;
+      cursor: pointer;
+    }
+    .course-card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(0,0,0,.12); }
+    .course-thumb {
+      position: relative; height: 170px; overflow: hidden;
+      background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+      display: flex; align-items: center; justify-content: center; font-size: 48px;
+    }
+    .course-thumb .thumb-label {
+      position: absolute; top: 12px; left: 12px;
+      background: var(--yellow); color: var(--navy);
+      font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 50px;
+      text-transform: uppercase;
+    }
+    .course-thumb .thumb-label.free { background: #dcfce7; color: #15803d; }
+    .course-body { padding: 18px 20px; }
+    .course-cat { font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+    .course-body h3 { font-size: 15px; font-weight: 700; color: var(--navy); line-height: 1.4; margin-bottom: 10px; }
+    .course-meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); margin-bottom: 12px; flex-wrap: wrap; }
+    .course-meta span { display: flex; align-items: center; gap: 4px; }
+    .rating { color: var(--yellow) !important; font-weight: 700; }
+    .course-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 12px; }
+    .course-price { font-size: 18px; font-weight: 800; color: var(--navy); }
+    .course-price .free-label { color: #16a34a; font-size: 14px; }
+    .btn-enroll {
+      background: var(--blue); color: var(--white); border: none;
+      padding: 7px 16px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: background .2s, transform .15s;
+    }
+    .btn-enroll:hover { background: var(--navy); transform: scale(1.04); }
+    .view-all-wrap { text-align: center; margin-top: 40px; }
+    .btn-viewall {
+      border: 2px solid var(--blue); color: var(--blue); background: transparent;
+      padding: 12px 32px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: background .2s, color .2s;
+    }
+    .btn-viewall:hover { background: var(--blue); color: var(--white); }
+
+    /* ── HOW IT WORKS ───────────────────────────── */
+    .how-section { background: var(--white); }
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 32px; position: relative; }
+    .steps-grid::before {
+      content: ''; position: absolute; top: 36px; left: 10%; right: 10%; height: 2px;
+      background: repeating-linear-gradient(90deg, #bfdbfe 0, #bfdbfe 10px, transparent 10px, transparent 20px);
+      z-index: 0;
+    }
+    .step-card {
+      background: var(--light); border-radius: 16px; padding: 32px 24px;
+      text-align: center; position: relative; z-index: 1;
+      border: 2px solid transparent; transition: border-color .25s, transform .25s, box-shadow .25s;
+    }
+    .step-card:hover { border-color: var(--blue); transform: translateY(-6px); box-shadow: 0 10px 28px rgba(37,99,235,.12); }
+    .step-num {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--blue); color: var(--white);
+      font-size: 20px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 18px; box-shadow: 0 4px 16px rgba(37,99,235,.3);
+    }
+    .step-icon { font-size: 28px; margin-bottom: 14px; }
+    .step-card h3 { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+    .step-card p  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* ── CATEGORIES ─────────────────────────────── */
+    .cat-section { background: var(--light); }
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 18px; }
+    .cat-card {
+      background: var(--white); border-radius: 14px; padding: 28px 16px;
+      text-align: center; cursor: pointer; border: 2px solid transparent;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .cat-card:hover { border-color: var(--blue); transform: translateY(-4px); box-shadow: 0 8px 24px rgba(37,99,235,.1); }
+    .cat-card .cat-icon { font-size: 34px; margin-bottom: 12px; }
+    .cat-card h4 { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .cat-card span { font-size: 11px; color: var(--muted); }
+
+    /* ── INSTRUCTORS ────────────────────────────── */
+    .instructors-section { background: var(--white); }
+    .instructors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 24px; }
+    .instructor-card {
+      background: var(--light); border-radius: 16px; padding: 28px 20px;
+      text-align: center; border: 2px solid transparent;
+      transition: border-color .25s, transform .25s, box-shadow .25s;
+    }
+    .instructor-card:hover { border-color: var(--blue); transform: translateY(-6px); box-shadow: 0 10px 28px rgba(0,0,0,.08); }
+    .instructor-card img {
+      width: 80px; height: 80px; border-radius: 50%; object-fit: cover;
+      border: 3px solid var(--white); box-shadow: 0 4px 14px rgba(0,0,0,.1); margin-bottom: 14px;
+    }
+    .instructor-card h3 { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .instructor-card .role { font-size: 12px; color: var(--blue); font-weight: 600; margin-bottom: 12px; display: block; }
+    .instructor-stats { display: flex; justify-content: center; gap: 20px; font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+    .instructor-stats span { display: flex; align-items: center; gap: 4px; }
+    .follow-btn {
+      border: 1.5px solid var(--blue); color: var(--blue); background: transparent;
+      padding: 7px 22px; border-radius: 50px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: background .2s, color .2s;
+    }
+    .follow-btn:hover { background: var(--blue); color: var(--white); }
+
+    /* ── TESTIMONIALS ───────────────────────────── */
+    .testi-section { background: var(--light); }
+    .testi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 24px; }
+    .testi-card {
+      background: var(--white); border-radius: 16px; padding: 28px 24px;
+      box-shadow: 0 2px 16px rgba(0,0,0,.05); position: relative;
+      transition: transform .25s, box-shadow .25s;
+    }
+    .testi-card:hover { transform: translateY(-5px); box-shadow: 0 12px 30px rgba(0,0,0,.1); }
+    .testi-quote {
+      position: absolute; top: -14px; left: 24px;
+      width: 36px; height: 36px; background: var(--blue); color: var(--white);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .testi-stars { color: var(--yellow); font-size: 13px; margin-bottom: 12px; }
+    .testi-text { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 18px; font-style: italic; }
+    .testi-author { display: flex; align-items: center; gap: 12px; }
+    .testi-author img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+    .testi-author strong { font-size: 14px; color: var(--navy); display: block; }
+    .testi-author span { font-size: 12px; color: var(--muted); }
+
+    /* ── FAQ ────────────────────────────────────── */
+    .faq-section { background: var(--white); }
+    .faq-wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .faq-item { border: 1.5px solid #e2e8f0; border-radius: 12px; overflow: hidden; transition: border-color .2s; }
+    .faq-item.open { border-color: var(--blue); }
+    .faq-q {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 18px 22px; cursor: pointer; background: var(--white);
+      font-size: 15px; font-weight: 600; color: var(--navy); transition: background .2s;
+    }
+    .faq-q:hover { background: var(--light); }
+    .faq-icon {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--light); color: var(--blue);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; flex-shrink: 0; transition: transform .3s, background .2s;
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); background: var(--blue); color: var(--white); }
+    .faq-a {
+      max-height: 0; overflow: hidden;
+      padding: 0 22px; font-size: 14px; color: var(--muted); line-height: 1.7;
+      transition: max-height .35s ease, padding .35s ease;
+    }
+    .faq-item.open .faq-a { max-height: 200px; padding: 0 22px 18px; }
+
+    /* ── NEWSLETTER ──────────────────────────────── */
+    .newsletter-section { background: var(--light); }
+    .newsletter-box {
+      background: linear-gradient(135deg, var(--navy) 0%, #1e3a6e 100%);
+      border-radius: 24px; padding: 56px 48px;
+      display: flex; gap: 48px; align-items: center; flex-wrap: wrap;
+    }
+    .newsletter-box h2 { font-size: clamp(22px,3.5vw,32px); font-weight: 800; color: var(--white); line-height: 1.2; margin-bottom: 10px; }
+    .newsletter-box p { font-size: 14px; color: #94a3b8; line-height: 1.6; }
+    .newsletter-left { flex: 1; min-width: 220px; }
+    .newsletter-right { flex: 1; min-width: 260px; }
+    .newsletter-form { display: flex; gap: 10px; flex-wrap: wrap; }
+    .newsletter-form input {
+      flex: 1; min-width: 180px; padding: 13px 18px; border-radius: 10px;
+      border: none; font-size: 14px; font-family: inherit;
+      outline: none; background: rgba(255,255,255,.1); color: var(--white);
+      transition: background .2s;
+    }
+    .newsletter-form input::placeholder { color: #94a3b8; }
+    .newsletter-form input:focus { background: rgba(255,255,255,.18); }
+    .btn-subscribe {
+      background: var(--yellow); color: var(--navy); border: none;
+      padding: 13px 24px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: opacity .2s, transform .15s;
+    }
+    .btn-subscribe:hover { opacity: .9; transform: translateY(-1px); }
+
+    /* ── CTA BANNER ──────────────────────────────── */
+    .cta-banner {
+      background: var(--blue); padding: 60px 5%;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px;
+    }
+    .cta-text h2 { font-size: clamp(22px,3vw,32px); font-weight: 800; color: var(--white); margin-bottom: 8px; }
+    .cta-text p  { font-size: 15px; color: rgba(255,255,255,.8); }
+    .cta-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn-cta-white {
+      background: var(--white); color: var(--blue); border: none;
+      padding: 13px 28px; border-radius: 10px; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: transform .15s, opacity .2s;
+    }
+    .btn-cta-white:hover { transform: translateY(-2px); opacity: .9; }
+    .btn-cta-ghost {
+      background: transparent; color: var(--white); border: 2px solid rgba(255,255,255,.5);
+      padding: 11px 26px; border-radius: 10px; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: border-color .2s;
+    }
+    .btn-cta-ghost:hover { border-color: var(--white); }
+
+    /* ── FOOTER ──────────────────────────────────── */
+    footer { background: var(--navy); padding: 60px 5% 0; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; padding-bottom: 50px; }
+    .footer-brand p { font-size: 13.5px; color: #94a3b8; line-height: 1.7; margin: 14px 0 20px; max-width: 280px; }
+    .footer-social { display: flex; gap: 10px; }
+    .footer-social a {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: rgba(255,255,255,.06); color: #94a3b8;
+      display: flex; align-items: center; justify-content: center; font-size: 14px;
+      text-decoration: none; transition: background .2s, color .2s;
+    }
+    .footer-social a:hover { background: var(--blue); color: var(--white); }
+    .footer-col h5 { font-size: 14px; font-weight: 700; color: var(--white); margin-bottom: 18px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul li a { font-size: 13.5px; color: #94a3b8; text-decoration: none; transition: color .2s; }
+    .footer-col ul li a:hover { color: var(--yellow); }
+    .footer-bottom {
+      border-top: 1px solid #1e3a5f; padding: 20px 0;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      font-size: 13px; color: #64748b;
+    }
+    .heart { color: #ef4444; }
+
+    /* ── RESPONSIVE ──────────────────────────────── */
+    @media (max-width: 900px) {
+      .hero { flex-direction: column; padding-bottom: 40px; text-align: center; }
+      .hero-right { display: none; }
+      .hero > .hero-left > p, .badge { margin-left: auto; margin-right: auto; }
+      .hero-cta { justify-content: center; }
+      .student-count { justify-content: center; }
+      .nav-links { display: none; }
+      .stat-divider { display: none; }
+      .steps-grid::before { display: none; }
+      .newsletter-box { padding: 36px 24px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 540px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .cta-banner { text-align: center; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav>
+  <a href="/" class="logo">
+    <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+    <div class="logo-text">
+      <span class="brand">Edu<span> Learn</span></span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/" class="active">Home</a></li>
+    <li><a href="/courses">Courses</a></li>
+    <li><a href="/about">About Us</a></li>
+    <li><a href="/features">Features</a></li>
+    <li><a href="/blog">Blog</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="icon-btn"><i class="fas fa-search"></i></button>
+    <a href="/auth/login"><button class="btn-login">Login</button></a>
+    <a href="/auth/signup"><button class="btn-signup">Sign Up</button></a>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="badge"><i class="fas fa-star"></i> Best Online Learning Platform</div>
+    <h1>Learn. Grow.<br><span class="accent">Succeed Together.</span></h1>
+    <p>Access quality courses, engaging video lessons, study materials and live classes from expert instructors.</p>
+    <div class="hero-cta">
+      <a href="/courses"><button class="btn-primary">Explore Courses <i class="fas fa-arrow-right"></i></button></a>
+      <a href="/auth/signup"><button class="btn-outline"><i class="fas fa-user"></i> Join for Free</button></a>
+    </div>
+    <div class="student-count">
+      <div class="avatars">
+        <img src="https://i.pravatar.cc/34?img=11" alt="Student"/>
+        <img src="https://i.pravatar.cc/34?img=22" alt="Student"/>
+        <img src="https://i.pravatar.cc/34?img=33" alt="Student"/>
+        <img src="https://i.pravatar.cc/34?img=44" alt="Student"/>
+      </div>
+      <p>Join <strong>10,000+</strong> students learning together</p>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img-wrap">
+      <img src="/images/hero-section.png" alt="Student learning online"/>
+    </div>
+    <div class="video-card" onclick="alert('Video player coming soon!')">
+      <div class="play-btn"><i class="fas fa-play"></i></div>
+      <div><p>Watch Intro Video</p><span>See how it works</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURES STRIP ═══ -->
+<div class="features-strip">
+  <div class="feature-item">
+    <div class="feature-icon fi-blue"><i class="fas fa-book-open"></i></div>
+    <div><h4>Expert Instructors</h4><p>Learn from industry experts</p></div>
+  </div>
+  <div class="feature-item">
+    <div class="feature-icon fi-green"><i class="fas fa-play-circle"></i></div>
+    <div><h4>Video Lessons</h4><p>High quality video content</p></div>
+  </div>
+  <div class="feature-item">
+    <div class="feature-icon fi-purple"><i class="fas fa-file-alt"></i></div>
+    <div><h4>Study Materials</h4><p>Downloadable resources</p></div>
+  </div>
+  <div class="feature-item">
+    <div class="feature-icon fi-yellow"><i class="fas fa-trophy"></i></div>
+    <div><h4>Certificates</h4><p>Earn and share certificates</p></div>
+  </div>
+  <div class="feature-item">
+    <div class="feature-icon fi-pink"><i class="fas fa-users"></i></div>
+    <div><h4>Live Classes</h4><p>Interactive live sessions</p></div>
+  </div>
+</div>
+
+<!-- ═══ STATS ═══ -->
+<section class="stats">
+  <div class="stat-item"><i class="fas fa-user-friends"></i><div><h3 class="counter" data-target="10000">0</h3><p>Happy Students</p></div></div>
+  <div class="stat-divider"></div>
+  <div class="stat-item"><i class="fas fa-book"></i><div><h3 class="counter" data-target="500">0</h3><p>Online Courses</p></div></div>
+  <div class="stat-divider"></div>
+  <div class="stat-item"><i class="fas fa-chalkboard-teacher"></i><div><h3 class="counter" data-target="200">0</h3><p>Expert Teachers</p></div></div>
+  <div class="stat-divider"></div>
+  <div class="stat-item"><i class="fas fa-award"></i><div><h3 class="counter" data-target="50">0</h3><p>Awards Received</p></div></div>
+</section>
+
+<!-- ═══ POPULAR COURSES ═══ -->
+<section class="section courses-section">
+  <div class="section-header">
+    <span class="section-tag">Our Courses</span>
+    <h2>Popular Courses</h2>
+    <p>Explore our most-loved courses across a range of in-demand subjects.</p>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="filterCourses('all',this)">All</button>
+    <button class="tab-btn" onclick="filterCourses('dev',this)">Development</button>
+    <button class="tab-btn" onclick="filterCourses('design',this)">Design</button>
+    <button class="tab-btn" onclick="filterCourses('data',this)">Data Science</button>
+    <button class="tab-btn" onclick="filterCourses('business',this)">Business</button>
+  </div>
+  <div class="courses-grid">
+    <div class="course-card reveal" data-cat="dev">
+      <div class="course-thumb" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe)">
+        💻 <span class="thumb-label">Bestseller</span>
+      </div>
+      <div class="course-body">
+        <p class="course-cat">Development</p>
+        <h3>Full-Stack Web Development Bootcamp</h3>
+        <div class="course-meta">
+          <span class="rating"><i class="fas fa-star"></i> 4.9</span>
+          <span><i class="fas fa-users"></i> 3.2k students</span>
+          <span><i class="fas fa-clock"></i> 42 hrs</span>
+        </div>
+        <div class="course-footer">
+          <div class="course-price">₹1,499</div>
+          <a href="/courses/fullstack"><button class="btn-enroll">Enroll Now</button></a>
+        </div>
+      </div>
+    </div>
+    <div class="course-card reveal" data-cat="design">
+      <div class="course-thumb" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8)">
+        🎨 <span class="thumb-label">New</span>
+      </div>
+      <div class="course-body">
+        <p class="course-cat">Design</p>
+        <h3>UI/UX Design Masterclass with Figma</h3>
+        <div class="course-meta">
+          <span class="rating"><i class="fas fa-star"></i> 4.8</span>
+          <span><i class="fas fa-users"></i> 2.1k students</span>
+          <span><i class="fas fa-clock"></i> 28 hrs</span>
+        </div>
+        <div class="course-footer">
+          <div class="course-price">₹999</div>
+          <a href="/courses/uiux"><button class="btn-enroll">Enroll Now</button></a>
+        </div>
+      </div>
+    </div>
+    <div class="course-card reveal" data-cat="data">
+      <div class="course-thumb" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0)">
+        📊 <span class="thumb-label free">Free</span>
+      </div>
+      <div class="course-body">
+        <p class="course-cat">Data Science</p>
+        <h3>Python for Data Science & Machine Learning</h3>
+        <div class="course-meta">
+          <span class="rating"><i class="fas fa-star"></i> 4.7</span>
+          <span><i class="fas fa-users"></i> 5.4k students</span>
+          <span><i class="fas fa-clock"></i> 36 hrs</span>
+        </div>
+        <div class="course-footer">
+          <div class="course-price"><span class="free-label">Free</span></div>
+          <a href="/courses/python-ds"><button class="btn-enroll">Enroll Now</button></a>
+        </div>
+      </div>
+    </div>
+    <div class="course-card reveal" data-cat="business">
+      <div class="course-thumb" style="background:linear-gradient(135deg,#fef9c3,#fde68a)">
+        📈 <span class="thumb-label">Trending</span>
+      </div>
+      <div class="course-body">
+        <p class="course-cat">Business</p>
+        <h3>Digital Marketing &amp; Growth Hacking</h3>
+        <div class="course-meta">
+          <span class="rating"><i class="fas fa-star"></i> 4.6</span>
+          <span><i class="fas fa-users"></i> 1.8k students</span>
+          <span><i class="fas fa-clock"></i> 20 hrs</span>
+        </div>
+        <div class="course-footer">
+          <div class="course-price">₹799</div>
+          <a href="/courses/digital-marketing"><button class="btn-enroll">Enroll Now</button></a>
+        </div>
+      </div>
+    </div>
+    <div class="course-card reveal" data-cat="dev">
+      <div class="course-thumb" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe)">
+        📱 <span class="thumb-label">Bestseller</span>
+      </div>
+      <div class="course-body">
+        <p class="course-cat">Development</p>
+        <h3>React Native — Build iOS &amp; Android Apps</h3>
+        <div class="course-meta">
+          <span class="rating"><i class="fas fa-star"></i> 4.8</span>
+          <span><i class="fas fa-users"></i> 2.7k students</span>
+          <span><i class="fas fa-clock"></i> 32 hrs</span>
+        </div>
+        <div class="course-footer">
+          <div class="course-price">₹1,299</div>
+          <a href="/courses/react-native"><button class="btn-enroll">Enroll Now</button></a>
+        </div>
+      </div>
+    </div>
+    <div class="course-card reveal" data-cat="design">
+      <div class="course-thumb" style="background:linear-gradient(135deg,#fce7f3,#e9d5ff)">
+        ✏️ <span class="thumb-label">New</span>
+      </div>
+      <div class="course-body">
+        <p class="course-cat">Design</p>
+        <h3>Motion Graphics with After Effects</h3>
+        <div class="course-meta">
+          <span class="rating"><i class="fas fa-star"></i> 4.5</span>
+          <span><i class="fas fa-users"></i> 1.2k students</span>
+          <span><i class="fas fa-clock"></i> 18 hrs</span>
+        </div>
+        <div class="course-footer">
+          <div class="course-price">₹899</div>
+          <a href="/courses/motion"><button class="btn-enroll">Enroll Now</button></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="view-all-wrap">
+    <a href="/courses"><button class="btn-viewall">View All Courses <i class="fas fa-arrow-right"></i></button></a>
+  </div>
+</section>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section class="section how-section">
+  <div class="section-header">
+    <span class="section-tag">How It Works</span>
+    <h2>Start Learning in 4 Easy Steps</h2>
+    <p>Getting started is simple. Be learning in under 5 minutes.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card reveal">
+      <div class="step-num">1</div>
+      <div class="step-icon">📝</div>
+      <h3>Create an Account</h3>
+      <p>Sign up for free in seconds — no credit card required.</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">2</div>
+      <div class="step-icon">🔍</div>
+      <h3>Browse Courses</h3>
+      <p>Explore 500+ courses across technology, design, and business.</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">3</div>
+      <div class="step-icon">🎓</div>
+      <h3>Start Learning</h3>
+      <p>Watch HD videos, complete quizzes, and build real projects.</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">4</div>
+      <div class="step-icon">🏆</div>
+      <h3>Earn Certificate</h3>
+      <p>Get a verified certificate to showcase your new skills.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CATEGORIES ═══ -->
+<section class="section cat-section">
+  <div class="section-header">
+    <span class="section-tag">Categories</span>
+    <h2>Learn By Category</h2>
+    <p>Find the perfect course in your area of interest.</p>
+  </div>
+  <div class="cat-grid">
+    <div class="cat-card reveal"><div class="cat-icon">💻</div><h4>Web Development</h4><span>84 Courses</span></div>
+    <div class="cat-card reveal"><div class="cat-icon">📱</div><h4>App Development</h4><span>42 Courses</span></div>
+    <div class="cat-card reveal"><div class="cat-icon">🎨</div><h4>UI/UX Design</h4><span>36 Courses</span></div>
+    <div class="cat-card reveal"><div class="cat-icon">📊</div><h4>Data Science</h4><span>58 Courses</span></div>
+    <div class="cat-card reveal"><div class="cat-icon">🤖</div><h4>Artificial Intelligence</h4><span>29 Courses</span></div>
+    <div class="cat-card reveal"><div class="cat-icon">📈</div><h4>Digital Marketing</h4><span>47 Courses</span></div>
+    <div class="cat-card reveal"><div class="cat-icon">💼</div><h4>Business</h4><span>63 Courses</span></div>
+    <div class="cat-card reveal"><div class="cat-icon">🔒</div><h4>Cybersecurity</h4><span>21 Courses</span></div>
+  </div>
+</section>
+
+<!-- ═══ INSTRUCTORS ═══ -->
+<section class="section instructors-section">
+  <div class="section-header">
+    <span class="section-tag">Instructors</span>
+    <h2>Meet Our Expert Instructors</h2>
+    <p>Learn from seasoned professionals with real-world experience.</p>
+  </div>
+  <div class="instructors-grid">
+    <div class="instructor-card reveal">
+      <img src="https://i.pravatar.cc/80?img=12" alt="Instructor"/>
+      <h3>Rahul Sharma</h3>
+      <span class="role">Full-Stack Developer</span>
+      <div class="instructor-stats">
+        <span><i class="fas fa-book"></i> 12 Courses</span>
+        <span><i class="fas fa-users"></i> 4.2k Students</span>
+      </div>
+      <button class="follow-btn">Follow</button>
+    </div>
+    <div class="instructor-card reveal">
+      <img src="https://i.pravatar.cc/80?img=25" alt="Instructor"/>
+      <h3>Priya Mehta</h3>
+      <span class="role">UI/UX Designer</span>
+      <div class="instructor-stats">
+        <span><i class="fas fa-book"></i> 8 Courses</span>
+        <span><i class="fas fa-users"></i> 2.8k Students</span>
+      </div>
+      <button class="follow-btn">Follow</button>
+    </div>
+    <div class="instructor-card reveal">
+      <img src="https://i.pravatar.cc/80?img=56" alt="Instructor"/>
+      <h3>Arjun Verma</h3>
+      <span class="role">Data Scientist</span>
+      <div class="instructor-stats">
+        <span><i class="fas fa-book"></i> 15 Courses</span>
+        <span><i class="fas fa-users"></i> 6.1k Students</span>
+      </div>
+      <button class="follow-btn">Follow</button>
+    </div>
+    <div class="instructor-card reveal">
+      <img src="https://i.pravatar.cc/80?img=47" alt="Instructor"/>
+      <h3>Sneha Patel</h3>
+      <span class="role">Digital Marketer</span>
+      <div class="instructor-stats">
+        <span><i class="fas fa-book"></i> 9 Courses</span>
+        <span><i class="fas fa-users"></i> 3.5k Students</span>
+      </div>
+      <button class="follow-btn">Follow</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section class="section testi-section">
+  <div class="section-header">
+    <span class="section-tag">Testimonials</span>
+    <h2>What Our Students Say</h2>
+    <p>Real results from real learners across India and beyond.</p>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="testi-quote"><i class="fas fa-quote-left"></i></div>
+      <div class="testi-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+      <p class="testi-text">"EduLearn completely transformed my career. I went from a complete beginner to landing a full-stack developer job in just 6 months."</p>
+      <div class="testi-author"><img src="https://i.pravatar.cc/44?img=15" alt=""/><div><strong>Aman Gupta</strong><span>Software Engineer at TCS</span></div></div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-quote"><i class="fas fa-quote-left"></i></div>
+      <div class="testi-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+      <p class="testi-text">"The instructors are phenomenal and the content is always up-to-date. I particularly loved the live class sessions — they made all the difference."</p>
+      <div class="testi-author"><img src="https://i.pravatar.cc/44?img=32" alt=""/><div><strong>Neha Singh</strong><span>UI Designer at Infosys</span></div></div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-quote"><i class="fas fa-quote-left"></i></div>
+      <div class="testi-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+      <p class="testi-text">"The certificate I earned was recognised by my employer and led directly to a promotion. EduLearn is genuinely career-changing."</p>
+      <div class="testi-author"><img src="https://i.pravatar.cc/44?img=50" alt=""/><div><strong>Karan Joshi</strong><span>Product Manager</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FAQ ═══ -->
+<section class="section faq-section">
+  <div class="section-header">
+    <span class="section-tag">FAQ</span>
+    <h2>Frequently Asked Questions</h2>
+    <p>Everything you need to know before you start learning.</p>
+  </div>
+  <div class="faq-wrap">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>Are the courses available in Hindi?</span>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a">Yes! Many of our courses are available in both Hindi and English. You can filter by language when browsing.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>Do I get a certificate after completing a course?</span>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a">Absolutely. Once you complete all lessons and pass the final assessment, you'll receive a verified digital certificate you can share on LinkedIn or attach to your resume.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>Can I access courses on my mobile phone?</span>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a">Yes, EduLearn is fully responsive and works on all devices — desktop, tablet, and mobile. You can also download lessons for offline viewing on our mobile app.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>Is there a refund policy?</span>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a">We offer a 7-day money-back guarantee on all paid courses. Simply contact our support team within 7 days of purchase.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <span>How long do I have access to a purchased course?</span>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a">Once you purchase a course, you get lifetime access including all future updates to the content. Learn at your own pace, forever.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ NEWSLETTER ═══ -->
+<section class="section newsletter-section">
+  <div class="newsletter-box">
+    <div class="newsletter-left">
+      <h2>Stay Updated with New Courses &amp; Offers</h2>
+      <p>Subscribe to our newsletter and never miss a new launch, sale, or learning tip.</p>
+    </div>
+    <div class="newsletter-right">
+      <div class="newsletter-form">
+        <input type="email" placeholder="Enter your email address"/>
+        <button class="btn-subscribe" onclick="handleSubscribe(this)">Subscribe</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA BANNER ═══ -->
+<div class="cta-banner">
+  <div class="cta-text">
+    <h2>Ready to Start Your Learning Journey?</h2>
+    <p>Join over 10,000 students already learning on EduLearn. Create your free account today.</p>
+  </div>
+  <div class="cta-actions">
+    <a href="/register"><button class="btn-cta-white">Get Started for Free</button></a>
+    <a href="/courses"><button class="btn-cta-ghost">Browse Courses</button></a>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="/" class="logo" style="margin-bottom:4px;">
+        <div class="logo-icon" style="width:36px;height:36px;font-size:16px;"><i class="fas fa-graduation-cap"></i></div>
+        <div class="logo-text"><span class="brand" style="font-size:18px;">Edu<span>Learn</span></span></div>
+      </a>
+      <p>Your all-in-one platform for online learning. Courses, live classes, and certificates — all in one place.</p>
+      <div class="footer-social">
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        <a href="#"><i class="fab fa-youtube"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>Quick Links</h5>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/about">About Us</a></li>
+        <li><a href="/courses">Courses</a></li>
+        <li><a href="/blog">Blog</a></li>
+        <li><a href="/contact">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Categories</h5>
+      <ul>
+        <li><a href="#">Web Development</a></li>
+        <li><a href="#">UI/UX Design</a></li>
+        <li><a href="#">Data Science</a></li>
+        <li><a href="#">Digital Marketing</a></li>
+        <li><a href="#">Business</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Support</h5>
+      <ul>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Use</a></li>
+        <li><a href="#">Refund Policy</a></li>
+        <li><a href="#">Become Instructor</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 EduLearn. All rights reserved.</p>
+    <p>Made with <span class="heart">♥</span> for learners everywhere</p>
+  </div>
+</footer>
+
+<script>
+  /* ── Category filter ── */
+  function filterCourses(cat, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.course-card').forEach(card => {
+      card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'block' : 'none';
+    });
+  }
+
+  /* ── FAQ accordion ── */
+  function toggleFaq(el) {
+    const item = el.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  /* ── Follow button toggle ── */
+  document.querySelectorAll('.follow-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+      const following = this.textContent.trim() === 'Following';
+      this.textContent = following ? 'Follow' : 'Following';
+      this.style.background = following ? '' : 'var(--blue)';
+      this.style.color      = following ? '' : 'var(--white)';
+      this.style.borderColor= following ? '' : 'var(--blue)';
+    });
+  });
+
+  /* ── Newsletter ── */
+  function handleSubscribe(btn) {
+    const input = btn.previousElementSibling;
+    if (!input.value || !input.value.includes('@')) {
+      input.style.outline = '2px solid #f87171'; return;
+    }
+    input.style.outline = '';
+    btn.textContent = '✓ Subscribed!';
+    btn.style.background = '#16a34a';
+    input.value = '';
+    setTimeout(() => { btn.textContent = 'Subscribe'; btn.style.background = ''; }, 3000);
+  }
+
+  /* ── Animated counters ── */
+  function animateCounter(el) {
+    const target = parseInt(el.dataset.target);
+    let count = 0;
+    const step = Math.ceil(target / 60);
+    const timer = setInterval(() => {
+      count += step;
+      if (count >= target) { count = target; clearInterval(timer); }
+      el.textContent = count >= 1000 ? (count/1000).toFixed(count % 1000 === 0 ? 0 : 1) + 'k+' : count + '+';
+    }, 25);
+  }
+
+  /* ── Scroll reveal ── */
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+        revealObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(28px)';
+    el.style.transition = 'opacity .55s ease, transform .55s ease';
+    revealObserver.observe(el);
+  });
+
+  /* ── Counter observer ── */
+  const counterObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { animateCounter(e.target); counterObserver.unobserve(e.target); }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('.counter').forEach(el => counterObserver.observe(el));
+</script>
+</body>
+</html>

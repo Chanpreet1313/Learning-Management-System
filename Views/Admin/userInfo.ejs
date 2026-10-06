@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Users Management – LMS Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sidebar-bg: #1a1d2e;
+      --sidebar-text: #a0a4b8;
+      --sidebar-active-bg: #6c63ff;
+      --sidebar-active-text: #ffffff;
+      --accent: #6c63ff;
+      --accent-hover: #574fd6;
+      --body-bg: #f4f6fb;
+      --card-bg: #ffffff;
+      --text-primary: #1a1d2e;
+      --text-muted: #7a7f9a;
+      --border: #e8eaf0;
+      --green: #22c55e;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+      --badge-student-bg: #e0f2fe;
+      --badge-student-color: #0369a1;
+      --badge-instructor-bg: #f3e8ff;
+      --badge-instructor-color: #7c3aed;
+      --badge-admin-bg: #fef3c7;
+      --badge-admin-color: #b45309;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--body-bg);
+      display: flex;
+      min-height: 100vh;
+      color: var(--text-primary);
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 220px;
+      min-height: 100vh;
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+    }
+    .sidebar-logo {
+      display: flex; align-items: center; gap: 10px;
+      padding: 22px 20px;
+      color: #fff; font-weight: 700; font-size: 1.1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .sidebar-logo i { color: var(--accent); font-size: 1.3rem; }
+    .sidebar-section-label {
+      padding: 18px 20px 6px;
+      font-size: 0.68rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #555a76; font-weight: 600;
+    }
+    .sidebar-nav a {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 20px; color: var(--sidebar-text);
+      text-decoration: none; font-size: 0.88rem;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sidebar-nav a:hover { background: rgba(108,99,255,0.12); color: #fff; }
+    .sidebar-nav a.active { background: var(--sidebar-active-bg); color: var(--sidebar-active-text); font-weight: 600; }
+    .sidebar-nav a i { width: 18px; text-align: center; }
+    .sidebar-logout { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.07); }
+
+    /* ── MAIN ── */
+    .main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      background: var(--card-bg); border-bottom: 1px solid var(--border);
+      padding: 0 28px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar-title h1 { font-size: 1.35rem; font-weight: 700; }
+    .topbar-title .breadcrumb { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .topbar-title .breadcrumb a { color: var(--text-muted); text-decoration: none; }
+    .topbar-title .breadcrumb a:hover { color: var(--accent); }
+    .topbar-title .breadcrumb span { margin: 0 5px; }
+    .topbar-right { display: flex; align-items: center; gap: 16px; }
+
+    .search-bar { position: relative; display: flex; align-items: center; }
+    .search-bar input {
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 14px 7px 36px; font-size: 0.85rem;
+      outline: none; width: 220px; background: var(--body-bg);
+      color: var(--text-primary); transition: border 0.2s;
+    }
+    .search-bar input:focus { border-color: var(--accent); }
+    .search-bar i { position: absolute; left: 11px; color: var(--text-muted); font-size: 0.85rem; }
+
+    .notif-btn {
+      position: relative; background: none; border: none;
+      cursor: pointer; font-size: 1.1rem; color: var(--text-muted); padding: 6px;
+    }
+    .notif-badge {
+      position: absolute; top: 0; right: 0;
+      background: var(--red); color: #fff;
+      font-size: 0.6rem; font-weight: 700;
+      width: 16px; height: 16px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── PROFILE DROPDOWN WRAPPER ── */
+    .profile-dropdown-wrap {
+      position: relative;
+    }
+    .user-profile {
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer; padding: 6px 10px; border-radius: 10px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+    .user-profile:hover { background: #f4f6fb; border-color: var(--border); }
+    .user-profile.open { background: #f4f6fb; border-color: var(--border); }
+    .user-avatar-circle {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .user-profile-info .name { font-size: 0.88rem; font-weight: 600; }
+    .user-profile-info .role { font-size: 0.72rem; color: var(--text-muted); }
+    .profile-chevron { font-size: 0.7rem; color: var(--text-muted); margin-left: 4px; transition: transform 0.2s; }
+    .user-profile.open .profile-chevron { transform: rotate(180deg); }
+
+    /* Profile dropdown menu */
+    .profile-menu {
+      position: absolute; top: calc(100% + 10px); right: 0;
+      width: 240px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 8px 32px rgba(26,29,46,0.13), 0 2px 8px rgba(26,29,46,0.07);
+      z-index: 2000;
+      overflow: hidden;
+      opacity: 0; transform: translateY(-8px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .profile-menu.show {
+      opacity: 1; transform: translateY(0) scale(1);
+      pointer-events: all;
+    }
+    .profile-menu-header {
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .profile-menu-avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1rem; flex-shrink: 0;
+    }
+    .profile-menu-name { font-size: 0.9rem; font-weight: 700; color: var(--text-primary); }
+    .profile-menu-email { font-size: 0.75rem; color: var(--text-muted); margin-top: 1px; }
+    .profile-menu-role {
+      display: inline-block; margin-top: 4px;
+      background: var(--badge-admin-bg); color: var(--badge-admin-color);
+      font-size: 0.68rem; font-weight: 700; padding: 1px 8px; border-radius: 20px;
+    }
+    .profile-menu-items { padding: 6px 0; }
+    .profile-menu-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 16px; font-size: 0.85rem; color: var(--text-primary);
+      cursor: pointer; text-decoration: none;
+      transition: background 0.12s;
+    }
+    .profile-menu-item:hover { background: #f3f0ff; color: var(--accent); }
+    .profile-menu-item i { width: 18px; text-align: center; font-size: 0.9rem; color: var(--text-muted); }
+    .profile-menu-item:hover i { color: var(--accent); }
+    .profile-menu-divider { height: 1px; background: var(--border); margin: 4px 0; }
+    .profile-menu-item.danger { color: var(--red); }
+    .profile-menu-item.danger:hover { background: #fff0f0; color: var(--red); }
+    .profile-menu-item.danger i { color: var(--red); }
+
+    /* ── PAGE BODY ── */
+    .page-body { padding: 24px 28px; }
+
+    /* ── STAT CARDS ── */
+    .stat-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px 20px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .stat-icon {
+      width: 46px; height: 46px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .stat-icon.blue   { background: #e0f2fe; color: #0284c7; }
+    .stat-icon.green  { background: #dcfce7; color: #16a34a; }
+    .stat-icon.teal   { background: #d1fae5; color: #059669; }
+    .stat-icon.yellow { background: #fef9c3; color: #b45309; }
+    .stat-icon.red    { background: #fee2e2; color: #dc2626; }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 2px; }
+    .stat-value { font-size: 1.5rem; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+    .stat-change { font-size: 0.74rem; }
+    .stat-change.up   { color: var(--green); }
+    .stat-change.down { color: var(--red); }
+    .stat-change.flat { color: var(--text-muted); }
+
+    /* ── TABLE CARD ── */
+    .table-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .tabs-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; border-bottom: 1px solid var(--border);
+    }
+    .tabs { display: flex; }
+    .tab-btn {
+      padding: 14px 18px; background: none; border: none;
+      border-bottom: 2px solid transparent;
+      font-size: 0.88rem; font-weight: 500; color: var(--text-muted);
+      cursor: pointer; transition: color 0.15s, border-color 0.15s; margin-bottom: -1px;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+    .tab-btn:hover:not(.active) { color: var(--text-primary); }
+    .btn-add {
+      background: var(--accent); color: #fff; border: none; border-radius: 8px;
+      padding: 9px 18px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 7px;
+      transition: background 0.15s; text-decoration: none;
+    }
+    .btn-add:hover { background: var(--accent-hover); }
+
+    /* Filters */
+    .filters-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 20px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .filter-search { position: relative; flex: 1; min-width: 200px; }
+    .filter-search input {
+      width: 100%; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 12px 8px 34px; font-size: 0.84rem; outline: none;
+      color: var(--text-primary); transition: border 0.2s;
+    }
+    .filter-search input:focus { border-color: var(--accent); }
+    .filter-search i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.82rem; }
+    .filter-select {
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 30px 8px 12px; font-size: 0.84rem; color: var(--text-primary);
+      outline: none; appearance: none;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a7f9a'/%3E%3C/svg%3E") no-repeat right 10px center;
+      cursor: pointer; transition: border 0.2s;
+    }
+    .filter-select:focus { border-color: var(--accent); }
+    .btn-export {
+      margin-left: auto; border: 1px solid var(--border); background: #fff;
+      border-radius: 8px; padding: 8px 14px; font-size: 0.84rem;
+      color: var(--text-primary); cursor: pointer;
+      display: flex; align-items: center; gap: 7px; transition: border 0.15s;
+    }
+    .btn-export:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Table */
+    .users-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .users-table thead th {
+      text-align: left; padding: 11px 16px;
+      color: var(--text-muted); font-size: 0.78rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border); background: #fafbfc;
+    }
+    .users-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.12s; }
+    .users-table tbody tr:last-child { border-bottom: none; }
+    .users-table tbody tr:hover { background: #f9fafb; }
+    .users-table td { padding: 13px 16px; vertical-align: middle; }
+
+    .user-cell { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.82rem; color: #fff; flex-shrink: 0;
+    }
+    .user-name { font-weight: 600; font-size: 0.88rem; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.76rem; font-weight: 600; }
+    .badge-student    { background: var(--badge-student-bg);    color: var(--badge-student-color); }
+    .badge-instructor { background: var(--badge-instructor-bg); color: var(--badge-instructor-color); }
+    .badge-admin      { background: var(--badge-admin-bg);      color: var(--badge-admin-color); }
+
+    .status-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600; }
+    .status-dot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .status-active   { color: #16a34a; } .status-active::before   { background: #22c55e; }
+    .status-inactive { color: #b45309; } .status-inactive::before { background: #f59e0b; }
+    .status-blocked  { color: #dc2626; } .status-blocked::before  { background: #ef4444; }
+    .status-pending  { color: #7c3aed; } .status-pending::before  { background: #8b5cf6; }
+
+    .last-login-main { font-size: 0.83rem; color: var(--text-primary); }
+    .last-login-ago  { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; display: flex; align-items: center; gap: 5px; }
+    .online-dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; display: inline-block; }
+
+    /* ── THREE-DOT ACTIONS ── */
+    .action-cell { position: relative; }
+    .dots-btn {
+      width: 32px; height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text-muted);
+      font-size: 1rem; font-weight: 700; letter-spacing: 0.05em;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .dots-btn:hover { border-color: var(--accent); color: var(--accent); background: #f3f0ff; }
+    .dots-btn.open  { border-color: var(--accent); color: var(--accent); background: #f3f0ff; }
+
+    /* ── DROPDOWN MENU ── */
+    .action-dropdown {
+      position: fixed;
+      width: 230px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(26,29,46,0.14), 0 2px 8px rgba(26,29,46,0.06);
+      z-index: 1500;
+      padding: 6px 0;
+      opacity: 0; transform: translateY(-6px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.17s ease, transform 0.17s ease;
+    }
+    .action-dropdown.show {
+      opacity: 1; transform: translateY(0) scale(1);
+      pointer-events: all;
+    }
+
+    .dropdown-section-label {
+      padding: 6px 14px 3px;
+      font-size: 0.68rem; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #adb2cc; font-weight: 600;
+    }
+    .dropdown-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 14px; font-size: 0.845rem;
+      color: var(--text-primary); cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+      border: none; background: none; width: 100%; text-align: left;
+    }
+    .dropdown-item:hover { background: #f3f0ff; }
+    .dropdown-item .di-icon {
+      width: 28px; height: 28px; border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; flex-shrink: 0;
+    }
+    .dropdown-item .di-label { font-size: 0.85rem; font-weight: 500; }
+
+    /* Color variants */
+    .di-blue   .di-icon { background: #e0f2fe; color: #0284c7; }
+    .di-blue:hover { color: #0284c7; }
+    .di-green  .di-icon { background: #dcfce7; color: #16a34a; }
+    .di-green:hover { color: #16a34a; }
+    .di-orange .di-icon { background: #fff7ed; color: #ea580c; }
+    .di-orange:hover { color: #ea580c; }
+    .di-red    .di-icon { background: #fee2e2; color: #dc2626; }
+    .di-red:hover { color: #dc2626; }
+    .di-purple .di-icon { background: #f3e8ff; color: #7c3aed; }
+    .di-purple:hover { color: #7c3aed; }
+    .di-teal   .di-icon { background: #d1fae5; color: #059669; }
+    .di-teal:hover { color: #059669; }
+    .di-yellow .di-icon { background: #fef9c3; color: #b45309; }
+    .di-yellow:hover { color: #b45309; }
+
+    .dropdown-divider { height: 1px; background: var(--border); margin: 5px 0; }
+
+    /* ── CONFIRMATION MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(26,29,46,0.45);
+      backdrop-filter: blur(3px);
+      z-index: 3000;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-overlay.show { opacity: 1; pointer-events: all; }
+
+    .modal-box {
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(26,29,46,0.22);
+      width: 420px; max-width: 94vw;
+      padding: 28px 28px 22px;
+      transform: translateY(12px) scale(0.97);
+      transition: transform 0.22s ease;
+    }
+    .modal-overlay.show .modal-box { transform: translateY(0) scale(1); }
+
+    .modal-icon-wrap {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 16px;
+    }
+    .modal-icon-wrap.orange { background: #fff7ed; color: #ea580c; }
+    .modal-icon-wrap.red    { background: #fee2e2; color: #dc2626; }
+    .modal-icon-wrap.green  { background: #dcfce7; color: #16a34a; }
+    .modal-icon-wrap.purple { background: #f3e8ff; color: #7c3aed; }
+
+    .modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .modal-msg   { font-size: 0.88rem; color: var(--text-muted); line-height: 1.55; }
+
+    .modal-textarea {
+      margin-top: 14px; width: 100%;
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-size: 0.85rem;
+      font-family: inherit; color: var(--text-primary);
+      resize: vertical; min-height: 80px; outline: none;
+      transition: border 0.2s;
+    }
+    .modal-textarea:focus { border-color: var(--accent); }
+    .modal-textarea::placeholder { color: #c0c4d6; }
+
+    .modal-footer {
+      display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px;
+    }
+    .modal-btn {
+      padding: 9px 22px; border-radius: 9px; font-size: 0.88rem;
+      font-weight: 600; cursor: pointer; border: none; transition: all 0.15s;
+    }
+    .modal-btn.cancel { background: #f4f6fb; color: var(--text-muted); border: 1px solid var(--border); }
+    .modal-btn.cancel:hover { background: #e8eaf0; }
+    .modal-btn.danger  { background: var(--red); color: #fff; }
+    .modal-btn.danger:hover  { background: #dc2626; }
+    .modal-btn.warning { background: #f97316; color: #fff; }
+    .modal-btn.warning:hover { background: #ea580c; }
+    .modal-btn.success { background: var(--green); color: #fff; }
+    .modal-btn.success:hover { background: #16a34a; }
+    .modal-btn.primary { background: var(--accent); color: #fff; }
+    .modal-btn.primary:hover { background: var(--accent-hover); }
+
+    /* Pagination */
+    .table-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px; border-top: 1px solid var(--border);
+      font-size: 0.82rem; color: var(--text-muted);
+    }
+    .pagination { display: flex; align-items: center; gap: 4px; }
+    .page-btn {
+      width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 7px;
+      background: #fff; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 0.82rem; color: var(--text-primary);
+      text-decoration: none; transition: all 0.15s;
+    }
+    .page-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+    .page-btn.disabled { opacity: 0.4; pointer-events: none; }
+
+    /* Avatar colors */
+    .av-0{background:#6c63ff} .av-1{background:#22c55e} .av-2{background:#f59e0b}
+    .av-3{background:#8b5cf6} .av-4{background:#ef4444} .av-5{background:#0ea5e9}
+    .av-6{background:#f97316} .av-7{background:#ec4899} .av-8{background:#14b8a6}
+    .av-9{background:#84cc16}
+
+    .text-muted { color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════ SIDEBAR ══════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <i class="fas fa-graduation-cap"></i>
+    LMS Admin
+  </div>
+
+  <div class="sidebar-section-label">Main</div>
+  <nav class="sidebar-nav">
+    <a href="/admin/admin-dashboard"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="/admin/users" class="active"><i class="fas fa-users"></i> Users</a>
+    <a href="/admin/courses"><i class="fas fa-book-open"></i> Courses</a>
+    <a href="/admin/categories"><i class="fas fa-th-large"></i> Categories</a>
+    <a href="/admin/instructors"><i class="fas fa-chalkboard-teacher"></i> Instructors</a>
+    <a href="/admin/enrollments"><i class="fas fa-user-check"></i> Enrollments</a>
+    <a href="/admin/reviews"><i class="fas fa-star"></i> Reviews</a>
+    <a href="/admin/payments"><i class="fas fa-credit-card"></i> Payments</a>
+    <a href="/admin/certificates"><i class="fas fa-certificate"></i> Certificates</a>
+  </nav>
+
+  <div class="sidebar-section-label">Content</div>
+  <nav class="sidebar-nav">
+    <a href="/admin/lessons"><i class="fas fa-play-circle"></i> Lessons</a>
+    <a href="/admin/quizzes"><i class="fas fa-question-circle"></i> Quizzes</a>
+    <a href="/admin/announcements"><i class="fas fa-bullhorn"></i> Announcements</a>
+  </nav>
+
+  <div class="sidebar-section-label">System</div>
+  <nav class="sidebar-nav">
+    <a href="/admin/settings"><i class="fas fa-cog"></i> Settings</a>
+    <a href="/admin/reports"><i class="fas fa-chart-bar"></i> Reports</a>
+    <a href="/admin/audit-logs"><i class="fas fa-shield-alt"></i> Audit Logs</a>
+  </nav>
+
+  <div class="sidebar-logout">
+    <nav class="sidebar-nav">
+      <a href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </div>
+</aside>
+
+<!-- ══════════════════ MAIN ══════════════════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>Users Management</h1>
+      <div class="breadcrumb">
+        <a href="/admin/dashboard">Dashboard</a>
+        <span>›</span>
+        <span>Users</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search anything..." />
+      </div>
+
+      <button class="notif-btn">
+        <i class="fas fa-bell"></i>
+        <span class="notif-badge"><%= adminUser.notificationCount || 0 %></span>
+      </button>
+
+      <!-- ── PROFILE DROPDOWN ── -->
+      <div class="profile-dropdown-wrap">
+        <div class="user-profile" id="profileBtn" onclick="toggleProfileMenu()">
+          <div class="user-avatar-circle"><%= adminUser.initials %></div>
+          <div class="user-profile-info">
+            <div class="name"><%= adminUser.name %></div>
+            <div class="role">Super Admin</div>
+          </div>
+          <i class="fas fa-chevron-down profile-chevron"></i>
+        </div>
+
+        <div class="profile-menu" id="profileMenu">
+          <div class="profile-menu-header">
+            <div class="profile-menu-avatar"><%= adminUser.initials %></div>
+            <div>
+              <div class="profile-menu-name"><%= adminUser.name %></div>
+              <div class="profile-menu-email"><%= adminUser.email || 'admin@lms.com' %></div>
+              <span class="profile-menu-role">Super Admin</span>
+            </div>
+          </div>
+          <div class="profile-menu-items">
+            <a href="/admin/profile" class="profile-menu-item">
+              <i class="fas fa-user-circle"></i> My Profile
+            </a>
+            <a href="/admin/settings" class="profile-menu-item">
+              <i class="fas fa-cog"></i> Account Settings
+            </a>
+            <a href="/admin/notifications" class="profile-menu-item">
+              <i class="fas fa-bell"></i> Notifications
+            </a>
+            <a href="/admin/audit-logs" class="profile-menu-item">
+              <i class="fas fa-shield-alt"></i> Activity Log
+            </a>
+            <div class="profile-menu-divider"></div>
+            <a href="/admin/help" class="profile-menu-item">
+              <i class="fas fa-question-circle"></i> Help & Support
+            </a>
+            <div class="profile-menu-divider"></div>
+            <a href="/auth/logout" class="profile-menu-item danger">
+              <i class="fas fa-sign-out-alt"></i> Sign Out
+            </a>
+          </div>
+        </div>
+      </div>
+      <!-- /PROFILE DROPDOWN -->
+
+    </div>
+  </header>
+
+  <!-- PAGE BODY -->
+  <div class="page-body">
+
+    <!-- STAT CARDS -->
+    <div class="stat-cards">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+        <div>
+          <div class="stat-label">Total Users</div>
+          <div class="stat-value"><%= stats.totalUsers %></div>
+          <div class="stat-change <%= stats.totalUsersChangeType %>">
+            <% if (stats.totalUsersChangeType === 'up') { %>↑<% } else if (stats.totalUsersChangeType === 'down') { %>↓<% } %>
+            <%= stats.totalUsersChange %>% from last month
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-user-graduate"></i></div>
+        <div>
+          <div class="stat-label">Students</div>
+          <div class="stat-value"><%= stats.totalStudents %></div>
+          <div class="stat-change <%= stats.studentsChangeType %>">
+            <% if (stats.studentsChangeType === 'up') { %>↑<% } else { %>↓<% } %>
+            <%= stats.studentsChange %>% from last month
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon teal"><i class="fas fa-chalkboard-teacher"></i></div>
+        <div>
+          <div class="stat-label">Instructors</div>
+          <div class="stat-value"><%= stats.totalInstructors %></div>
+          <div class="stat-change <%= stats.instructorsChangeType %>">
+            <% if (stats.instructorsChangeType === 'up') { %>↑<% } else { %>↓<% } %>
+            <%= stats.instructorsChange %>% from last month
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon yellow"><i class="fas fa-user-shield"></i></div>
+        <div>
+          <div class="stat-label">Admins</div>
+          <div class="stat-value"><%= stats.totalAdmins %></div>
+          <div class="stat-change flat">↑ 0% from last month</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="fas fa-user-slash"></i></div>
+        <div>
+          <div class="stat-label">Blocked Users</div>
+          <div class="stat-value"><%= stats.blockedUsers %></div>
+          <div class="stat-change <%= stats.blockedChangeType %>">
+            <% if (stats.blockedChangeType === 'up') { %>↑<% } else { %>↓<% } %>
+            <%= stats.blockedChange %>% from last month
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="table-card">
+
+      <!-- Tabs + Add Button -->
+      <div class="tabs-bar">
+        <div class="tabs">
+          <button class="tab-btn <%= activeTab === 'all' ? 'active' : '' %>" onclick="location.href='?tab=all'">All Users</button>
+          <button class="tab-btn <%= activeTab === 'student' ? 'active' : '' %>" onclick="location.href='?tab=student'">Students</button>
+          <button class="tab-btn <%= activeTab === 'instructor' ? 'active' : '' %>" onclick="location.href='?tab=instructor'">Instructors</button>
+          <button class="tab-btn <%= activeTab === 'admin' ? 'active' : '' %>" onclick="location.href='?tab=admin'">Admins</button>
+        </div>
+        <a href="/admin/users/new" class="btn-add">
+          <i class="fas fa-plus"></i> Add New User
+        </a>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters-row">
+        <div class="filter-search">
+          <i class="fas fa-search"></i>
+          <input type="text" id="userSearchInput" placeholder="Search by name or email..."
+                 value="<%= filters.search || '' %>" oninput="filterUsers()"/>
+        </div>
+        <select class="filter-select" id="roleFilter" onchange="filterUsers()">
+          <option value="" <%= !filters.role ? 'selected' : '' %>>All Roles</option>
+          <option value="student"    <%= filters.role === 'student'    ? 'selected' : '' %>>Student</option>
+          <option value="instructor" <%= filters.role === 'instructor' ? 'selected' : '' %>>Instructor</option>
+          <option value="admin"      <%= filters.role === 'admin'      ? 'selected' : '' %>>Admin</option>
+        </select>
+        <select class="filter-select" id="statusFilter" onchange="filterUsers()">
+          <option value="" <%= !filters.status ? 'selected' : '' %>>All Status</option>
+          <option value="active"   <%= filters.status === 'active'   ? 'selected' : '' %>>Active</option>
+          <option value="inactive" <%= filters.status === 'inactive' ? 'selected' : '' %>>Inactive</option>
+          <option value="blocked"  <%= filters.status === 'blocked'  ? 'selected' : '' %>>Blocked</option>
+          <option value="pending"  <%= filters.status === 'pending'  ? 'selected' : '' %>>Pending</option>
+        </select>
+        <select class="filter-select" id="timeFilter" onchange="filterUsers()">
+          <option value="">All Time</option>
+          <option value="today">Today</option>
+          <option value="week">This Week</option>
+          <option value="month">This Month</option>
+        </select>
+        <button class="btn-export" onclick="exportUsers()">
+          <i class="fas fa-download"></i> Export
+        </button>
+      </div>
+
+      <!-- Table -->
+      <table class="users-table" id="usersTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>User</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Last Login</th>
+            <th>Joined Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% users.forEach(function(user, index) { %>
+          <tr>
+            <td class="text-muted"><%= (currentPage - 1) * perPage + index + 1 %></td>
+
+            <td>
+              <div class="user-cell">
+                <div class="avatar av-<%= index % 10 %>"><%= user.initials %></div>
+                <span class="user-name"><%= user.name %></span>
+              </div>
+            </td>
+
+            <td class="text-muted"><%= user.email %></td>
+
+            <td>
+              <span class="badge badge-<%= user.role.toLowerCase() %>"><%= user.role %></span>
+            </td>
+
+            <td>
+              <span class="status-dot status-<%= user.status.toLowerCase() %>"><%= user.status %></span>
+            </td>
+
+            <td>
+              <% if (user.lastLogin) { %>
+                <div class="last-login-main"><%= user.lastLoginFormatted %></div>
+                <div class="last-login-ago">
+                  <% if (user.isOnline) { %>
+                    <span class="online-dot"></span> Online
+                  <% } else { %>
+                    <span>● <%= user.lastLoginAgo %></span>
+                  <% } %>
+                </div>
+              <% } else { %>
+                <div class="text-muted">–</div>
+                <div class="last-login-ago">Never logged in</div>
+              <% } %>
+            </td>
+
+            <td class="text-muted"><%= user.joinedFormatted %></td>
+
+            <!-- ── THREE-DOT ACTIONS ── -->
+            <td class="action-cell">
+              <button class="dots-btn"
+                id="dotsBtn_<%= user._id %>"
+                onclick="toggleUserMenu(event, '<%= user._id %>', '<%= user.role.toLowerCase() %>', '<%= adminUser.isSuperAdmin ? 'true' : 'false' %>')"
+                title="Actions">
+                ⋮
+              </button>
+            </td>
+          </tr>
+          <% }); %>
+
+          <% if (users.length === 0) { %>
+          <tr>
+            <td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted);">
+              <i class="fas fa-users" style="font-size:2rem;margin-bottom:10px;display:block;opacity:0.3;"></i>
+              No users found matching your filters.
+            </td>
+          </tr>
+          <% } %>
+        </tbody>
+      </table>
+
+      <!-- Footer / Pagination -->
+      <div class="table-footer">
+        <span>
+          Showing <%= (currentPage - 1) * perPage + 1 %> to
+          <%= Math.min(currentPage * perPage, totalUsers) %> of
+          <%= totalUsers %> users
+        </span>
+        <div class="pagination">
+          <a class="page-btn <%= currentPage <= 1 ? 'disabled' : '' %>"
+             href="?page=<%= currentPage - 1 %>&tab=<%= activeTab %>">
+            <i class="fas fa-chevron-left"></i>
+          </a>
+          <% for (let p = 1; p <= totalPages; p++) { %>
+            <% if (p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1)) { %>
+              <a class="page-btn <%= p === currentPage ? 'active' : '' %>"
+                 href="?page=<%= p %>&tab=<%= activeTab %>"><%= p %></a>
+            <% } else if (p === currentPage - 2 || p === currentPage + 2) { %>
+              <span class="page-btn" style="pointer-events:none;">…</span>
+            <% } %>
+          <% } %>
+          <a class="page-btn <%= currentPage >= totalPages ? 'disabled' : '' %>"
+             href="?page=<%= currentPage + 1 %>&tab=<%= activeTab %>">
+            <i class="fas fa-chevron-right"></i>
+          </a>
+        </div>
+      </div>
+
+    </div><!-- /table-card -->
+  </div><!-- /page-body -->
+</div><!-- /main -->
+
+
+<!-- ══════════════════ ACTION DROPDOWN (shared, repositioned via JS) ══════════════════ -->
+<div class="action-dropdown" id="actionDropdown"></div>
+
+
+<!-- ══════════════════ CONFIRMATION MODAL ══════════════════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-box" id="modalBox">
+    <div class="modal-icon-wrap" id="modalIcon"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-msg" id="modalMsg"></div>
+    <textarea class="modal-textarea" id="modalTextarea" placeholder="Enter reason (optional)..." style="display:none;"></textarea>
+    <div class="modal-footer">
+      <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn" id="modalConfirmBtn" onclick="confirmModalAction()"></button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+/* ══════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════ */
+let _activeDropdown = null;  // { userId, role, el (dropdown div), btn }
+let _pendingAction  = null;  // { type, userId }
+let _profileMenuOpen = false;
+
+/* ══════════════════════════════════════════════════
+   PROFILE DROPDOWN
+══════════════════════════════════════════════════ */
+function toggleProfileMenu() {
+  _profileMenuOpen = !_profileMenuOpen;
+  const menu = document.getElementById('profileMenu');
+  const btn  = document.getElementById('profileBtn');
+  menu.classList.toggle('show', _profileMenuOpen);
+  btn.classList.toggle('open', _profileMenuOpen);
+}
+
+/* ══════════════════════════════════════════════════
+   DROPDOWN MENU DEFINITIONS
+══════════════════════════════════════════════════ */
+function getMenuItems(role, isSuperAdmin) {
+  const all = {
+    student: [
+      { label: 'View Profile',          icon: 'fas fa-eye',              color: 'di-blue',   action: 'viewProfile'    },
+      { label: 'Edit Profile',          icon: 'fas fa-pen',              color: 'di-blue',   action: 'editProfile'    },
+      { label: 'View Enrollments',      icon: 'fas fa-book-open',        color: 'di-blue',   action: 'viewEnrollments' },
+      { label: 'View Certificates',     icon: 'fas fa-graduation-cap',   color: 'di-blue',   action: 'viewCertificates' },
+      { label: 'View Learning Progress',icon: 'fas fa-chart-line',       color: 'di-blue',   action: 'viewProgress'   },
+      { label: 'Send Email',            icon: 'fas fa-envelope',         color: 'di-teal',   action: 'sendEmail'      },
+      { divider: true },
+      { label: 'Reset Password',        icon: 'fas fa-key',              color: 'di-purple', action: 'resetPassword'  },
+      { label: 'Activate Account',      icon: 'fas fa-check-circle',     color: 'di-green',  action: 'activate'       },
+      { label: 'Suspend Account',       icon: 'fas fa-ban',              color: 'di-orange', action: 'suspend'        },
+      { divider: true },
+      { label: 'Delete Account',        icon: 'fas fa-trash-alt',        color: 'di-red',    action: 'delete'         },
+    ],
+    instructor: [
+      { label: 'View Profile',          icon: 'fas fa-eye',              color: 'di-blue',   action: 'viewProfile'    },
+      { label: 'Edit Profile',          icon: 'fas fa-pen',              color: 'di-blue',   action: 'editProfile'    },
+      { label: 'View Courses',          icon: 'fas fa-book-open',        color: 'di-blue',   action: 'viewCourses'    },
+      { label: 'View Students',         icon: 'fas fa-users',            color: 'di-blue',   action: 'viewStudents'   },
+      { label: 'View Ratings & Reviews',icon: 'fas fa-star',             color: 'di-yellow', action: 'viewRatings'    },
+      { label: 'Send Email',            icon: 'fas fa-envelope',         color: 'di-teal',   action: 'sendEmail'      },
+      { divider: true },
+      { label: 'Approve Instructor',    icon: 'fas fa-check',            color: 'di-green',  action: 'approve'        },
+      { label: 'Reject Instructor',     icon: 'fas fa-times',            color: 'di-red',    action: 'reject'         },
+      { label: 'Reset Password',        icon: 'fas fa-key',              color: 'di-purple', action: 'resetPassword'  },
+      { label: 'Activate Account',      icon: 'fas fa-check-circle',     color: 'di-green',  action: 'activate'       },
+      { label: 'Suspend Account',       icon: 'fas fa-ban',              color: 'di-orange', action: 'suspend'        },
+      { divider: true },
+      { label: 'Delete Account',        icon: 'fas fa-trash-alt',        color: 'di-red',    action: 'delete'         },
+    ],
+    admin: [
+      { label: 'View Profile',          icon: 'fas fa-eye',              color: 'di-blue',   action: 'viewProfile'    },
+      { label: 'Edit Profile',          icon: 'fas fa-pen',              color: 'di-blue',   action: 'editProfile'    },
+      { label: 'Send Email',            icon: 'fas fa-envelope',         color: 'di-teal',   action: 'sendEmail'      },
+      { label: 'Change Permissions',    icon: 'fas fa-shield-alt',       color: 'di-purple', action: 'changePerms'    },
+      { label: 'Reset Password',        icon: 'fas fa-key',              color: 'di-purple', action: 'resetPassword'  },
+      ...(isSuperAdmin ? [
+        { divider: true },
+        { label: 'Delete Admin',        icon: 'fas fa-trash-alt',        color: 'di-red',    action: 'delete'         },
+      ] : []),
+    ],
+  };
+  return all[role] || all['student'];
+}
+
+/* ══════════════════════════════════════════════════
+   TOGGLE USER ACTION DROPDOWN
+══════════════════════════════════════════════════ */
+function toggleUserMenu(e, userId, role, isSuperAdminStr) {
+  e.stopPropagation();
+  const isSuperAdmin = isSuperAdminStr === 'true';
+  const dropdown = document.getElementById('actionDropdown');
+  const btn      = document.getElementById('dotsBtn_' + userId);
+
+  // If same menu is open → close it
+  if (_activeDropdown && _activeDropdown.userId === userId) {
+    closeDropdown();
+    return;
+  }
+
+  // Close any previously open dropdown
+  closeDropdown();
+
+  // Build menu HTML
+  const items = getMenuItems(role, isSuperAdmin);
+  let html = '';
+  items.forEach(item => {
+    if (item.divider) {
+      html += '<div class="dropdown-divider"></div>';
+    } else {
+      html += `
+        <button class="dropdown-item ${item.color}"
+                onclick="handleAction('${item.action}', '${userId}', '${role}')">
+          <span class="di-icon"><i class="${item.icon}"></i></span>
+          <span class="di-label">${item.label}</span>
+        </button>`;
+    }
+  });
+  dropdown.innerHTML = html;
+
+  // Position dropdown relative to button
+  const rect = btn.getBoundingClientRect();
+  const scrollY = window.scrollY || document.documentElement.scrollTop;
+  const scrollX = window.scrollX || document.documentElement.scrollLeft;
+
+  // Default: open below-left
+  let top  = rect.bottom + scrollY + 6;
+  let left = rect.right  + scrollX - 230;  // right-align with button
+
+  // Clamp to viewport
+  const vpW = window.innerWidth;
+  const vpH = window.innerHeight;
+  if (left < 8) left = 8;
+  if (left + 230 > vpW - 8) left = vpW - 238;
+
+  // If not enough space below, open upward
+  const approxH = items.length * 42;
+  if (rect.bottom + approxH > vpH - 16) {
+    top = rect.top + scrollY - approxH - 6;
+  }
+
+  dropdown.style.top  = top  + 'px';
+  dropdown.style.left = left + 'px';
+
+  // Animate in
+  requestAnimationFrame(() => {
+    dropdown.classList.add('show');
+  });
+
+  btn.classList.add('open');
+
+  _activeDropdown = { userId, role, el: dropdown, btn };
+}
+
+function closeDropdown() {
+  if (!_activeDropdown) return;
+  _activeDropdown.el.classList.remove('show');
+  _activeDropdown.btn.classList.remove('open');
+  _activeDropdown = null;
+}
+
+/* ══════════════════════════════════════════════════
+   ACTION HANDLER
+══════════════════════════════════════════════════ */
+function handleAction(action, userId, role) {
+  closeDropdown();
+
+  // Non-destructive actions → navigate directly
+  const directActions = {
+    viewProfile:    `/admin/users/${userId}`,
+    editProfile:    `/admin/users/${userId}/edit`,
+    viewEnrollments:`/admin/users/${userId}/enrollments`,
+    viewCertificates:`/admin/users/${userId}/certificates`,
+    viewProgress:   `/admin/users/${userId}/progress`,
+    viewCourses:    `/admin/users/${userId}/courses`,
+    viewStudents:   `/admin/users/${userId}/students`,
+    viewRatings:    `/admin/users/${userId}/ratings`,
+    sendEmail:      `/admin/users/${userId}/email`,
+    changePerms:    `/admin/users/${userId}/permissions`,
+    activate:       null, // PATCH — handle via fetch below
+  };
+
+  if (action === 'activate') {
+    fetch(`/admin/users/${userId}/activate`, { method: 'PATCH' })
+      .then(() => location.reload())
+      .catch(() => alert('Failed to activate user.'));
+    return;
+  }
+
+  if (directActions[action]) {
+    window.location.href = directActions[action];
+    return;
+  }
+
+  // Destructive / confirmation actions
+  _pendingAction = { type: action, userId };
+
+  const configs = {
+    suspend: {
+      iconClass: 'orange', iconHtml: '<i class="fas fa-ban"></i>',
+      title: 'Suspend User?',
+      msg:   'The user will not be able to access their account until reactivated.',
+      btnClass: 'warning', btnLabel: 'Suspend',
+      textarea: false,
+    },
+    delete: {
+      iconClass: 'red', iconHtml: '<i class="fas fa-trash-alt"></i>',
+      title: 'Delete User?',
+      msg:   'This will soft-delete the account. All records remain in the database and can be restored later.',
+      btnClass: 'danger', btnLabel: 'Delete',
+      textarea: false,
+    },
+    approve: {
+      iconClass: 'green', iconHtml: '<i class="fas fa-check"></i>',
+      title: 'Approve Instructor?',
+      msg:   'The instructor will gain access to create and manage courses.',
+      btnClass: 'success', btnLabel: 'Approve',
+      textarea: false,
+    },
+    reject: {
+      iconClass: 'red', iconHtml: '<i class="fas fa-times"></i>',
+      title: 'Reject Instructor?',
+      msg:   'The instructor application will be rejected.',
+      btnClass: 'danger', btnLabel: 'Reject',
+      textarea: true,
+    },
+    resetPassword: {
+      iconClass: 'purple', iconHtml: '<i class="fas fa-key"></i>',
+      title: 'Reset Password?',
+      msg:   'A password reset link will be sent to the user\'s email address.',
+      btnClass: 'primary', btnLabel: 'Send Reset Link',
+      textarea: false,
+    },
+  };
+
+  const cfg = configs[action];
+  if (!cfg) return;
+
+  document.getElementById('modalIcon').className    = 'modal-icon-wrap ' + cfg.iconClass;
+  document.getElementById('modalIcon').innerHTML    = cfg.iconHtml;
+  document.getElementById('modalTitle').textContent = cfg.title;
+  document.getElementById('modalMsg').textContent   = cfg.msg;
+  document.getElementById('modalConfirmBtn').className   = 'modal-btn ' + cfg.btnClass;
+  document.getElementById('modalConfirmBtn').textContent = cfg.btnLabel;
+
+  const ta = document.getElementById('modalTextarea');
+  ta.style.display = cfg.textarea ? 'block' : 'none';
+  ta.value = '';
+
+  openModal();
+}
+
+/* ══════════════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════════════ */
+function openModal() {
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modalOverlay')) return;
+  document.getElementById('modalOverlay').classList.remove('show');
+  _pendingAction = null;
+}
+
+function confirmModalAction() {
+  if (!_pendingAction) return;
+  const { type, userId } = _pendingAction;
+  const reason = document.getElementById('modalTextarea').value.trim();
+
+  const endpointMap = {
+    suspend:       { url: `/admin/users/${userId}/suspend`,        method: 'PATCH', body: {}       },
+    delete:        { url: `/admin/users/${userId}`,                method: 'DELETE',body: {}       },
+    approve:       { url: `/admin/users/${userId}/approve`,        method: 'PATCH', body: {}       },
+    reject:        { url: `/admin/users/${userId}/reject`,         method: 'PATCH', body: { reason }},
+    resetPassword: { url: `/admin/users/${userId}/reset-password`, method: 'POST',  body: {}       },
+  };
+
+  const ep = endpointMap[type];
+  if (!ep) { closeModal(); return; }
+
+  fetch(ep.url, {
+    method: ep.method,
+    headers: { 'Content-Type': 'application/json' },
+    body: ep.method !== 'GET' ? JSON.stringify(ep.body) : undefined,
+  })
+  .then(res => {
+    if (!res.ok) throw new Error('Request failed');
+    location.reload();
+  })
+  .catch(() => {
+    alert('Action failed. Please try again.');
+  });
+
+  document.getElementById('modalOverlay').classList.remove('show');
+  _pendingAction = null;
+}
+
+/* ══════════════════════════════════════════════════
+   GLOBAL CLICK — CLOSE DROPDOWN & PROFILE MENU
+══════════════════════════════════════════════════ */
+document.addEventListener('click', function(e) {
+  // Close action dropdown
+  const dd  = document.getElementById('actionDropdown');
+  if (_activeDropdown && !dd.contains(e.target)) {
+    closeDropdown();
+  }
+  // Close profile menu
+  const pm  = document.getElementById('profileMenu');
+  const pb  = document.getElementById('profileBtn');
+  if (_profileMenuOpen && !pm.contains(e.target) && !pb.contains(e.target)) {
+    _profileMenuOpen = false;
+    pm.classList.remove('show');
+    pb.classList.remove('open');
+  }
+});
+
+/* Close dropdown on scroll */
+window.addEventListener('scroll', closeDropdown, true);
+
+/* ══════════════════════════════════════════════════
+   FILTERS & EXPORT
+══════════════════════════════════════════════════ */
+function filterUsers() {
+  const search = document.getElementById('userSearchInput').value;
+  const role   = document.getElementById('roleFilter').value;
+  const status = document.getElementById('statusFilter').value;
+  const time   = document.getElementById('timeFilter').value;
+  const params = new URLSearchParams(window.location.search);
+  params.set('search', search); params.set('role', role);
+  params.set('status', status); params.set('time', time);
+  params.set('page', '1');
+  window.location.href = '?' + params.toString();
+}
+
+function exportUsers() {
+  const params = new URLSearchParams(window.location.search);
+  params.set('export', 'csv');
+  window.location.href = '/admin/users/export?' + params.toString();
+}
+</script>
+</body>
+</html>

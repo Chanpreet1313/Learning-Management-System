@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduLearn – Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+  <style>
+/* ══════════════════════════════════════════
+   ROOT & RESET
+══════════════════════════════════════════ */
+:root{
+  --sidebar:#16113a;
+  --sidebar-w:220px;
+  --topbar-h:64px;
+  --bg:#f0f2f8;
+  --card:#fff;
+  --border:#e4e8f0;
+  --text:#1b2034;
+  --muted:#6b7799;
+  --purple:#6c63ff;
+  --blue:#3b82f6;
+  --green:#10b981;
+  --yellow:#f59e0b;
+  --red:#ef4444;
+  --r:14px;
+  --sh:0 2px 14px rgba(0,0,0,.06);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:14px}
+a{text-decoration:none;color:inherit}
+ul{list-style:none}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+
+/* ══════════════════════════════════════════
+   FLASH TOASTS
+══════════════════════════════════════════ */
+#flash-wrap{
+  position:fixed;top:1.1rem;right:1.2rem;
+  z-index:9999;display:flex;flex-direction:column;gap:.6rem;
+  width:380px;pointer-events:none;
+}
+.toast{
+  background:#fff;border-radius:13px;
+  box-shadow:0 10px 36px rgba(0,0,0,.14);
+  display:flex;align-items:flex-start;gap:.8rem;
+  padding:.9rem 1rem;border-left:4px solid var(--purple);
+  position:relative;overflow:hidden;pointer-events:all;
+  animation:toastIn .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+.toast.success{border-left-color:var(--green)}
+.toast.warning{border-left-color:var(--yellow)}
+.toast.error  {border-left-color:var(--red)}
+.toast.instructor_request{border-left-color:#8b5cf6}
+@keyframes toastIn{from{opacity:0;transform:translateX(110%)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateX(110%);max-height:0;padding:0;margin:0}}
+
+/* Pending-requests banner (top of content, server-rendered) */
+.pending-banner{
+  display:flex;align-items:center;gap:.9rem;
+  background:linear-gradient(135deg,#f5f3ff,#ede9fe);
+  border:1.5px solid #c4b5fd;border-radius:12px;
+  padding:.85rem 1.1rem;margin-bottom:1rem;
+  box-shadow:0 4px 18px rgba(109,40,217,.08);
+  animation:bannerIn .5s cubic-bezier(.34,1.3,.64,1) both;
+}
+@keyframes bannerIn{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.pb-icon{
+  width:40px;height:40px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,#7c3aed,#6c63ff);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:.95rem;
+}
+.pb-body{flex:1}
+.pb-title{font-size:.85rem;font-weight:800;color:#4c1d95;margin-bottom:2px}
+.pb-desc{font-size:.76rem;color:#6d28d9;line-height:1.4}
+.pb-actions{display:flex;gap:.5rem;flex-shrink:0;flex-wrap:wrap}
+.pb-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:.38rem .85rem;border-radius:8px;
+  font-size:.76rem;font-weight:700;white-space:nowrap;
+}
+.pb-btn.review{background:#7c3aed;color:#fff}
+.pb-btn.review:hover{background:#6d28d9}
+.pb-btn.dismiss{background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd}
+.pb-btn.dismiss:hover{background:#ddd6fe}
+.pb-pulse{
+  width:9px;height:9px;border-radius:50%;background:#ef4444;flex-shrink:0;
+  box-shadow:0 0 0 0 rgba(239,68,68,.4);
+  animation:ripple 1.6s ease-in-out infinite;
+}
+@keyframes ripple{0%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}70%{box-shadow:0 0 0 8px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+
+.toast-icon{
+  width:34px;height:34px;border-radius:9px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;
+}
+.toast .toast-icon{background:rgba(108,99,255,.1);color:var(--purple)}
+.toast.success .toast-icon{background:rgba(16,185,129,.1);color:var(--green)}
+.toast.warning .toast-icon{background:rgba(245,158,11,.1);color:var(--yellow)}
+.toast.error   .toast-icon{background:rgba(239,68,68,.1);color:var(--red)}
+.toast.instructor_request .toast-icon{background:rgba(124,58,237,.1);color:#7c3aed}
+.toast-body{flex:1;min-width:0}
+.toast-title{font-size:.82rem;font-weight:700;margin-bottom:2px}
+.toast-msg{font-size:.76rem;color:var(--muted);line-height:1.45}
+.toast-actions{display:flex;gap:.4rem;margin-top:.55rem;flex-wrap:wrap}
+.t-btn{
+  padding:.28rem .65rem;border-radius:7px;
+  font-size:.72rem;font-weight:700;
+  display:inline-flex;align-items:center;gap:3px;
+}
+.t-btn.approve{background:rgba(16,185,129,.1);color:var(--green)}
+.t-btn.reject {background:rgba(239,68,68,.1);color:var(--red)}
+.t-btn.view   {background:rgba(108,99,255,.1);color:var(--purple)}
+.toast-close{
+  background:none;border:none;color:#aab;font-size:.72rem;
+  flex-shrink:0;padding:.15rem;margin-top:1px;line-height:1;
+}
+.toast-close:hover{color:var(--text)}
+.toast-bar{
+  position:absolute;bottom:0;left:0;height:3px;
+  background:linear-gradient(to right,var(--purple),var(--blue));
+  animation:tbar 7s linear forwards;
+}
+.toast.success .toast-bar{background:var(--green)}
+.toast.warning .toast-bar{background:var(--yellow)}
+.toast.error   .toast-bar{background:var(--red)}
+.toast.instructor_request .toast-bar{background:linear-gradient(to right,#7c3aed,#6c63ff)}
+@keyframes tbar{from{width:100%}to{width:0}}
+
+/* ══════════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════════ */
+.sidebar{
+  width:var(--sidebar-w);background:var(--sidebar);
+  height:100vh;position:fixed;left:0;top:0;
+  display:flex;flex-direction:column;overflow-y:auto;z-index:200;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.07) transparent;
+}
+.s-logo{
+  padding:1.1rem .9rem;display:flex;align-items:center;gap:.7rem;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.s-logo-icon{
+  width:36px;height:36px;border-radius:9px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple),var(--blue));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:.95rem;
+}
+.s-logo-text .brand{font-size:.95rem;font-weight:800;color:#fff;line-height:1.1}
+.s-logo-text .brand span{color:var(--purple)}
+.s-logo-text .sub{font-size:.62rem;color:rgba(255,255,255,.3)}
+
+.s-nav{flex:1;padding:.8rem .55rem;display:flex;flex-direction:column;gap:2px}
+.s-section{
+  font-size:.6rem;font-weight:700;letter-spacing:1.1px;
+  color:rgba(255,255,255,.22);padding:.75rem .45rem .25rem;
+}
+.s-item{
+  display:flex;align-items:center;gap:.6rem;padding:.55rem .7rem;
+  border-radius:8px;color:rgba(255,255,255,.55);font-size:.82rem;
+  font-weight:500;transition:all .18s;cursor:pointer;
+}
+.s-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.s-item.active{background:var(--purple);color:#fff}
+.s-item i.icon{width:15px;text-align:center;font-size:.82rem;flex-shrink:0}
+.s-item span{flex:1}
+.s-item i.arr{font-size:.6rem;transition:transform .2s;margin-left:auto}
+.s-group.open .s-item .arr{transform:rotate(90deg)}
+.badge-pill{
+  background:var(--red);color:#fff;font-size:.6rem;
+  font-weight:800;padding:1px 5px;border-radius:20px;min-width:17px;text-align:center;
+}
+.s-children{
+  display:none;flex-direction:column;padding-left:1.4rem;gap:1px;
+}
+.s-group.open .s-children{display:flex}
+.s-child{
+  display:flex;align-items:center;gap:.4rem;
+  padding:.42rem .65rem;border-radius:7px;
+  color:rgba(255,255,255,.45);font-size:.78rem;transition:all .15s;
+}
+.s-child:hover{color:#fff;background:rgba(255,255,255,.05)}
+.s-child .badge-inline{
+  background:var(--red);color:#fff;font-size:.58rem;
+  font-weight:800;padding:1px 4px;border-radius:20px;margin-left:4px;
+}
+
+.s-user{
+  padding:.85rem .9rem;display:flex;align-items:center;gap:.65rem;
+  border-top:1px solid rgba(255,255,255,.07);cursor:pointer;
+}
+.s-user-av{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple),var(--blue));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:.75rem;
+}
+.s-user-name{font-size:.8rem;font-weight:700;color:#fff}
+.s-user-email{font-size:.67rem;color:rgba(255,255,255,.37)}
+.s-user i{color:rgba(255,255,255,.3);font-size:.65rem;margin-left:auto}
+
+/* ══════════════════════════════════════════
+   MAIN WRAPPER
+══════════════════════════════════════════ */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+.topbar{
+  height:var(--topbar-h);background:#fff;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 1.4rem;gap:.9rem;
+  position:sticky;top:0;z-index:100;
+}
+.menu-btn{
+  background:none;border:none;color:var(--muted);font-size:.95rem;
+  padding:.35rem;display:none;
+}
+.tb-title{font-size:1.05rem;font-weight:800}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:.85rem}
+.search{
+  display:flex;align-items:center;gap:.5rem;
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:10px;padding:.48rem .9rem;width:230px;
+}
+.search i{color:var(--muted);font-size:.82rem}
+.search input{
+  background:none;border:none;outline:none;font-size:.82rem;
+  color:var(--text);width:100%;
+}
+.search input::placeholder{color:var(--muted)}
+.notif{
+  width:36px;height:36px;background:var(--bg);border:1px solid var(--border);
+  border-radius:9px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;position:relative;color:var(--muted);font-size:.88rem;
+}
+.notif-badge{
+  position:absolute;top:-4px;right:-4px;
+  background:var(--red);color:#fff;
+  font-size:.58rem;font-weight:800;
+  width:16px;height:16px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid #fff;
+}
+.admin-pill{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.3rem .55rem;border-radius:9px;cursor:pointer;transition:background .18s;
+}
+.admin-pill:hover{background:var(--bg)}
+.admin-pill img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.admin-pill-text .name{font-size:.8rem;font-weight:700}
+.admin-pill-text .role{font-size:.68rem;color:var(--muted)}
+.admin-pill i{color:var(--muted);font-size:.65rem}
+
+.content{padding:1.3rem 1.4rem;flex:1}
+
+/* ══════════════════════════════════════════
+   STAT CARDS
+══════════════════════════════════════════ */
+.stats{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  gap:.9rem;margin-bottom:1.1rem;
+}
+.stat{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:1rem 1.1rem;
+  display:flex;align-items:center;gap:.9rem;box-shadow:var(--sh);
+}
+.stat-ic{
+  width:46px;height:46px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;color:#fff;flex-shrink:0;
+}
+.ic-purple{background:linear-gradient(135deg,#6c63ff,#9d97ff)}
+.ic-blue  {background:linear-gradient(135deg,#3b82f6,#60a5fa)}
+.ic-green {background:linear-gradient(135deg,#10b981,#34d399)}
+.ic-yellow{background:linear-gradient(135deg,#f59e0b,#fbbf24)}
+.ic-red   {background:linear-gradient(135deg,#ef4444,#f87171)}
+.stat-lbl{font-size:.72rem;color:var(--muted);margin-bottom:.2rem}
+.stat-val{font-size:1.3rem;font-weight:800;line-height:1;margin-bottom:.22rem}
+.stat-chg{font-size:.69rem}
+.chg-up  {color:var(--green)}
+.chg-down{color:var(--red)}
+
+/* ══════════════════════════════════════════
+   CHARTS ROW
+══════════════════════════════════════════ */
+.row-2{display:grid;grid-template-columns:1fr 330px;gap:.9rem;margin-bottom:1.1rem}
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:1.15rem;box-shadow:var(--sh);
+}
+.ch{display:flex;align-items:center;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap}
+.ch h3{font-size:.9rem;font-weight:800;flex:1}
+.ch-legend{display:flex;align-items:center;gap:.85rem;font-size:.74rem;color:var(--muted)}
+.ld{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:3px}
+.ld.p{background:var(--purple)}.ld.b{background:var(--blue)}
+.period{
+  padding:.3rem .6rem;border:1px solid var(--border);border-radius:7px;
+  font-size:.74rem;color:var(--text);background:var(--bg);
+}
+
+.user-rows{display:flex;flex-direction:column;gap:.68rem}
+.urow{display:flex;align-items:center;gap:.65rem}
+.uav{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple),var(--blue));
+  color:#fff;font-size:.63rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.uname{font-size:.8rem;font-weight:700}
+.uemail{font-size:.7rem;color:var(--muted)}
+.uinfo{flex:1;min-width:0}
+.rtag{font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:20px;}
+.rtag.student   {background:rgba(59,130,246,.1);color:var(--blue)}
+.rtag.instructor{background:rgba(16,185,129,.1);color:var(--green)}
+.utime{font-size:.68rem;color:var(--muted);white-space:nowrap}
+.view-all{font-size:.75rem;color:var(--purple);font-weight:700}
+.view-all:hover{text-decoration:underline}
+
+/* ══════════════════════════════════════════
+   BOTTOM ROW (3 cols)
+══════════════════════════════════════════ */
+.row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-bottom:1.1rem}
+
+.c-list{display:flex;flex-direction:column;gap:.8rem}
+.crow{display:flex;align-items:center;gap:.65rem}
+.crnk{
+  width:21px;height:21px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.68rem;font-weight:800;flex-shrink:0;
+}
+.r1{background:rgba(245,158,11,.12);color:var(--yellow)}
+.r2{background:rgba(148,163,184,.12);color:#94a3b8}
+.r3{background:rgba(180,83,9,.12);color:#b45309}
+.r4{background:rgba(100,116,139,.1);color:#64748b}
+.cthumb{
+  width:38px;height:30px;border-radius:7px;flex-shrink:0;
+  background:linear-gradient(135deg,#e0e7ff,#dbeafe);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--purple);font-size:.8rem;
+}
+.cname{font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cinst{font-size:.7rem;color:var(--muted)}
+.cinfo{flex:1;min-width:0}
+.cenroll{text-align:right;flex-shrink:0}
+.cenroll strong{display:block;font-size:.82rem;font-weight:800}
+.cenroll span{font-size:.65rem;color:var(--muted)}
+
+.cat-body{display:flex;align-items:center;gap:.9rem}
+.donut-wrap{position:relative;flex-shrink:0}
+.donut-center{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);text-align:center;pointer-events:none;
+}
+.donut-center strong{display:block;font-size:1rem;font-weight:800}
+.donut-center span{font-size:.6rem;color:var(--muted)}
+.cat-legend{flex:1;display:flex;flex-direction:column;gap:.42rem}
+.catrow{display:flex;align-items:center;gap:.45rem;font-size:.75rem}
+.catdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.catname{flex:1;color:var(--muted)}
+.catval{font-weight:700;font-size:.72rem}
+
+.sys-rows{display:flex;flex-direction:column;gap:.78rem}
+.srow{display:flex;align-items:center;gap:.65rem}
+.sic{
+  width:30px;height:30px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:.78rem;
+}
+.sic.blue  {background:rgba(59,130,246,.1);color:var(--blue)}
+.sic.purple{background:rgba(108,99,255,.1);color:var(--purple)}
+.sic.green {background:rgba(16,185,129,.1);color:var(--green)}
+.sic.yellow{background:rgba(245,158,11,.1);color:var(--yellow)}
+.sic.red   {background:rgba(239,68,68,.1);color:var(--red)}
+.slbl,.sinfo{flex:1;font-size:.78rem;color:var(--muted)}
+.sinfo span{display:block;font-size:.73rem;color:var(--muted);margin-bottom:4px}
+.sval{font-size:.78rem;font-weight:700;white-space:nowrap}
+.sval.green{color:var(--green)}
+.sbar{height:5px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:3px}
+.sfill{height:100%;background:linear-gradient(to right,var(--purple),var(--blue));border-radius:3px}
+
+/* ══════════════════════════════════════════
+   RECENT ACTIVITIES
+══════════════════════════════════════════ */
+.act-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.9rem}
+.aitem{display:flex;gap:.65rem}
+.aic{
+  width:34px;height:34px;border-radius:9px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:.82rem;
+}
+.aic.green {background:rgba(16,185,129,.1);color:var(--green)}
+.aic.blue  {background:rgba(59,130,246,.1);color:var(--blue)}
+.aic.purple{background:rgba(108,99,255,.1);color:var(--purple)}
+.aic.yellow{background:rgba(245,158,11,.1);color:var(--yellow)}
+.aic.red   {background:rgba(239,68,68,.1);color:var(--red)}
+.atitle{font-size:.78rem;font-weight:700}
+.adesc{font-size:.72rem;color:var(--muted);margin:2px 0;line-height:1.4}
+.atime{font-size:.68rem;color:var(--muted)}
+
+/* ══════════════════════════════════════════
+   MOBILE
+══════════════════════════════════════════ */
+.sidebar-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.45);z-index:190;
+}
+@media(max-width:1100px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .act-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:860px){
+  .sidebar{transform:translateX(-100%);transition:transform .28s}
+  .sidebar.open{transform:none}
+  .sidebar-overlay.open{display:block}
+  .main{margin-left:0}
+  .menu-btn{display:flex}
+  .row-2,.row-3{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .act-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:520px){
+  .stats{grid-template-columns:1fr}
+  .act-grid{grid-template-columns:1fr}
+  .search{display:none}
+}
+
+/* ── PROFILE DROPDOWN ── */
+.profile-dropdown{
+  position:absolute;top:calc(100% + 10px);right:0;
+  width:224px;background:var(--card);
+  border:1px solid var(--border);border-radius:14px;
+  box-shadow:0 12px 40px rgba(0,0,0,.13);
+  z-index:500;overflow:hidden;
+  transform-origin:top right;
+  transform:scale(.92) translateY(-6px);
+  opacity:0;pointer-events:none;
+  transition:transform .2s cubic-bezier(.34,1.4,.64,1),opacity .18s ease;
+}
+.profile-dropdown.show{transform:scale(1) translateY(0);opacity:1;pointer-events:all}
+.pd-header{
+  padding:.9rem 1rem .75rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:.65rem;
+}
+.pd-av{
+  width:38px;height:38px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple),var(--blue));
+  color:#fff;font-size:.8rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.pd-name{font-size:.82rem;font-weight:800}
+.pd-email{font-size:.7rem;color:var(--muted);margin-top:1px}
+.pd-badge{
+  display:inline-flex;align-items:center;gap:3px;
+  background:rgba(108,99,255,.1);color:var(--purple);
+  font-size:.62rem;font-weight:800;padding:2px 7px;border-radius:20px;margin-top:4px;
+}
+.pd-menu{padding:.35rem 0}
+.pd-item{
+  display:flex;align-items:center;gap:.65rem;
+  padding:.55rem 1rem;cursor:pointer;
+  transition:background .14s;font-size:.8rem;font-weight:500;color:var(--text);
+  text-decoration:none;
+}
+.pd-item:hover{background:#f7f8fc}
+.pd-ic{
+  width:28px;height:28px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;flex-shrink:0;
+}
+.ic-p{background:rgba(108,99,255,.1);color:var(--purple)}
+.ic-s{background:rgba(59,130,246,.1);color:var(--blue)}
+.ic-h{background:rgba(16,185,129,.1);color:var(--green)}
+.ic-a{background:rgba(245,158,11,.1);color:var(--yellow)}
+.ic-l{background:rgba(239,68,68,.1);color:var(--red)}
+.pd-lbl{flex:1}
+.pd-notif-tag{
+  font-size:.62rem;font-weight:700;padding:2px 6px;border-radius:6px;
+  background:rgba(16,185,129,.1);color:var(--green);
+}
+.pd-divider{height:1px;background:var(--border);margin:.3rem 0}
+.pd-logout{color:var(--red)}
+.pd-logout:hover{background:rgba(239,68,68,.06)!important}
+#adminPill{cursor:pointer}
+#adminPill:hover{background:var(--bg)}
+#adminPill.open #pillChevron,
+#adminPill.open .admin-pill i.fa-chevron-down{transform:rotate(180deg)}
+
+/* ── LOGOUT MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(15,17,26,.52);
+  display:flex;align-items:center;justify-content:center;
+  z-index:9000;backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;
+}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.logout-modal{
+  background:#fff;border-radius:18px;
+  box-shadow:0 24px 64px rgba(0,0,0,.2);
+  width:360px;padding:1.6rem 1.6rem 1.4rem;
+  position:relative;overflow:hidden;
+  transform:scale(.93) translateY(10px);
+  transition:transform .25s cubic-bezier(.34,1.4,.64,1);
+}
+.modal-overlay.show .logout-modal{transform:scale(1) translateY(0)}
+.lm-bar{height:3px;background:linear-gradient(to right,var(--purple),var(--blue));position:absolute;top:0;left:0;right:0}
+.lm-icon{
+  width:52px;height:52px;border-radius:14px;
+  background:rgba(239,68,68,.1);color:var(--red);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;margin:0 auto 1rem;
+}
+.lm-title{font-size:1rem;font-weight:800;text-align:center;margin-bottom:.4rem}
+.lm-desc{font-size:.8rem;color:var(--muted);text-align:center;line-height:1.55;margin-bottom:1.3rem}
+.lm-chip{
+  display:flex;align-items:center;gap:.55rem;
+  background:#f7f8fc;border:1px solid var(--border);
+  border-radius:10px;padding:.5rem .8rem;margin-bottom:1.3rem;
+}
+.lm-chip-av{
+  width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple),var(--blue));
+  color:#fff;font-size:.65rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.lm-chip-name{font-size:.78rem;font-weight:700}
+.lm-chip-role{font-size:.68rem;color:var(--muted)}
+.lm-actions{display:flex;gap:.65rem}
+.lm-btn{
+  flex:1;padding:.65rem;border-radius:10px;
+  font-size:.82rem;font-weight:700;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:.4rem;
+  transition:all .16s;text-decoration:none;
+}
+.lm-cancel{background:#f0f2f8;color:var(--text)}
+.lm-cancel:hover{background:var(--border)}
+.lm-confirm{background:var(--red);color:#fff}
+.lm-confirm:hover{background:#dc2626}
+  </style>
+</head>
+<body>
+
+<!-- ══ FLASH TOASTS (server-side + real-time) ══ -->
+<div id="flash-wrap">
+  <%
+    /*
+      Expects from Express route:
+        flashMessages = [
+          {
+            type: 'instructor_request' | 'success' | 'warning' | 'error',
+            title: String,
+            message: String,
+            userId: String  (required for instructor_request)
+          }
+        ]
+    */
+    const _flashes = typeof flashMessages !== 'undefined' ? flashMessages : [];
+  %>
+  <% _flashes.forEach(function(f){ %>
+    <div class="toast <%= f.type %>">
+      <div class="toast-icon">
+        <% if(f.type==='instructor_request'){ %><i class="fas fa-user-tie"></i>
+        <%}else if(f.type==='success'){        %><i class="fas fa-check-circle"></i>
+        <%}else if(f.type==='warning'){        %><i class="fas fa-exclamation-triangle"></i>
+        <%}else{                               %><i class="fas fa-info-circle"></i>
+        <%}%>
+      </div>
+      <div class="toast-body"> 
+        <div class="toast-title"><%= f.title %></div>
+        <div class="toast-msg"><%= f.message %></div>
+        <% if(f.type==='instructor_request' && f.userId){ %>
+          <div class="toast-actions">
+            <a href="/admin/instructors/<%= f.userId %>/approve" class="t-btn approve"><i class="fas fa-check"></i> Approve</a>
+            <a href="/admin/instructors/<%= f.userId %>/reject"  class="t-btn reject" ><i class="fas fa-times"></i> Reject</a>
+            <a href="/admin/instructors/pending"                 class="t-btn view"   >View All</a>
+          </div>
+        <% } %>
+      </div>
+      <button class="toast-close" onclick="closeToast(this)"><i class="fas fa-times"></i></button>
+      <div class="toast-bar"></div>
+    </div>
+  <% }) %>
+</div>
+
+<!-- ══ SIDEBAR OVERLAY ══ -->
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<aside class="sidebar" id="sidebar">
+
+  <div class="s-logo">
+    <div class="s-logo-icon"><i class="fas fa-graduation-cap"></i></div>
+    <div class="s-logo-text">
+      <div class="brand">Edu<span>Learn</span></div>
+      <div class="sub">Learning Management System</div>
+    </div>
+  </div>
+
+  <nav class="s-nav">
+
+    <a href="/admin/dashboard" class="s-item <%= page==='dashboard'?'active':'' %>">
+      <i class="icon fas fa-home"></i><span>Dashboard</span>
+    </a>
+
+    <!-- <div class="s-section">MANAGEMENT</div> -->
+
+    <div class="s-group">
+      <div class="s-item has-ch">
+        <i class="icon fas fa-users"></i><span>Users</span><i class="arr fas fa-chevron-right"></i>
+      </div>
+      <div class="s-children">
+        <a href="/admin/users"        class="s-child">All Users</a>
+        <a href="/admin/users/create" class="s-child">Add User</a>
+      </div>
+    </div>
+
+    <div class="s-group">
+      <div class="s-item has-ch">
+        <i class="icon fas fa-book"></i><span>Courses</span><i class="arr fas fa-chevron-right"></i>
+      </div>
+      <div class="s-children">
+        <a href="/admin/all-courses"        class="s-child">All Courses</a>
+        <a href="/admin/courses/create" class="s-child">Add Course</a>
+      </div>
+    </div>
+
+    <a href="/admin/categories" class="s-item">
+      <i class="icon fas fa-layer-group"></i><span>Categories</span><i class="arr fas fa-chevron-right"></i>
+    </a>
+
+    <!-- Instructors with dynamic pending badge -->
+    <div class="s-group">
+      <div class="s-item has-ch <%= page==='instructors'?'active':'' %>">
+        <i class="icon fas fa-chalkboard-teacher"></i>
+        <span>Instructors</span>
+        <% if(pendingCount > 0){ %>
+          <span class="badge-pill" id="sidebarPill"><%= pendingCount %></span>
+        <% } %>
+        <i class="arr fas fa-chevron-right"></i>
+      </div>
+      <div class="s-children">
+        <a href="/admin/instructors" class="s-child">All Instructors</a>
+        <a href="/admin/pending" class="s-child">
+          Pending Approval
+          <% if(pendingCount > 0){ %>
+            <span class="badge-inline" id="sidebarInline"><%= pendingCount %></span>
+          <% } %>
+        </a>
+      </div>
+    </div>
+
+    <a href="/admin/enrollments"  class="s-item"><i class="icon fas fa-user-check"></i><span>Enrollments</span><i class="arr fas fa-chevron-right"></i></a>
+    <a href="/admin/reviews"      class="s-item"><i class="icon fas fa-star"></i><span>Reviews</span><i class="arr fas fa-chevron-right"></i></a>
+    <a href="/admin/payments"     class="s-item"><i class="icon fas fa-credit-card"></i><span>Payments</span><i class="arr fas fa-chevron-right"></i></a>
+    <a href="/admin/certificates" class="s-item"><i class="icon fas fa-certificate"></i><span>Certificates</span><i class="arr fas fa-chevron-right"></i></a>
+
+    <div class="s-section">CONTENT</div>
+    <a href="/admin/lessons"       class="s-item"><i class="icon fas fa-play-circle"></i><span>Lessons</span><i class="arr fas fa-chevron-right"></i></a>
+    <a href="/admin/quizzes"       class="s-item"><i class="icon fas fa-question-circle"></i><span>Quizzes</span><i class="arr fas fa-chevron-right"></i></a>
+    <a href="/admin/announcements" class="s-item"><i class="icon fas fa-bullhorn"></i><span>Announcements</span><i class="arr fas fa-chevron-right"></i></a>
+
+    <div class="s-section">SYSTEM</div>
+    <a href="/admin/settings" class="s-item"><i class="icon fas fa-cog"></i><span>Settings</span></a>
+    <a href="/admin/reports"  class="s-item"><i class="icon fas fa-chart-bar"></i><span>Reports</span></a>
+    <a href="/admin/logs"     class="s-item"><i class="icon fas fa-file-alt"></i><span>Logs</span></a>
+
+  </nav>
+
+  <!-- Dynamic admin user -->
+  <div class="s-user">
+    <div class="s-user-av"><i class="fas fa-shield-alt"></i></div>
+    <div>
+      <div class="s-user-name"><%= admin.name %></div>
+      <div class="s-user-email"><%= admin.email %></div>
+    </div>
+    <i class="fas fa-chevron-up"></i>
+  </div>
+</aside>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<div class="main">
+
+  <header class="topbar">
+    <button class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <h1 class="tb-title">Dashboard</h1>
+    <div class="tb-right">
+      <div class="search">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search anything…"/>
+      </div>
+      <div class="notif" id="notifBtn">
+        <i class="fas fa-bell"></i>
+        <% if(pendingCount > 0){ %>
+          <span class="notif-badge" id="notifBadge"><%= pendingCount %></span>
+        <% } %>
+      </div>
+      <!-- profile pill + dropdown -->
+<div style="position:relative">
+  <div class="admin-pill" id="adminPill">
+    <img src="https://ui-avatars.com/api/?name=<%= encodeURIComponent(admin.name) %>&background=6c63ff&color=fff&size=64" alt="<%= admin.name %>"/>
+    <div class="admin-pill-text">
+      <div class="name"><%= admin.name %></div>
+      <div class="role"><%= admin.role || 'Super Admin' %></div>
+    </div>
+    <i class="fas fa-chevron-down" id="pillChevron" style="color:var(--muted);font-size:.65rem;transition:transform .22s"></i>
+  </div>
+
+  <div class="profile-dropdown" id="profileDropdown">
+    <div class="pd-header">
+      <div class="pd-av"><%= admin.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() %></div>
+      <div>
+        <div class="pd-name"><%= admin.name %></div>
+        <div class="pd-email"><%= admin.email %></div>
+        <div class="pd-badge"><i class="fas fa-shield-alt"></i> <%= admin.role || 'Super Admin' %></div>
+      </div>
+    </div>
+    <div class="pd-menu">
+      <a href="/admin/profile"       class="pd-item"><i class="pd-ic ic-p fas fa-user-circle"></i><span class="pd-lbl">My Profile</span></a>
+      <a href="/admin/settings"      class="pd-item"><i class="pd-ic ic-s fas fa-cog"></i><span class="pd-lbl">Settings</span></a>
+      <a href="/admin/notifications" class="pd-item">
+        <i class="pd-ic ic-a fas fa-bell"></i><span class="pd-lbl">Notifications</span>
+        <% if(pendingCount > 0){ %><span class="pd-notif-tag"><%= pendingCount %> new</span><% } %>
+      </a>
+      <a href="/admin/help"          class="pd-item"><i class="pd-ic ic-h fas fa-question-circle"></i><span class="pd-lbl">Help &amp; Support</span></a>
+      <div class="pd-divider"></div>
+      <div class="pd-item pd-logout" id="logoutTrigger"><i class="pd-ic ic-l fas fa-sign-out-alt"></i><span class="pd-lbl">Logout</span></div>
+    </div>
+  </div>
+</div>
+    </div>
+  </header>
+
+  <!-- ══ CONTENT ══ -->
+  <div class="content">
+
+    <!-- ── Pending Instructor Banner (server-rendered) ── -->
+    <% if(pendingCount > 0){ %>
+    <div class="pending-banner" id="pendingBanner">
+      <div class="pb-pulse"></div>
+      <div class="pb-icon"><i class="fas fa-user-clock"></i></div>
+      <div class="pb-body">
+        <div class="pb-title">
+          <%= pendingCount %> Instructor <%= pendingCount === 1 ? 'Request' : 'Requests' %> Awaiting Approval
+        </div>
+        <div class="pb-desc">
+          <% if(pendingInstructors && pendingInstructors.length > 0){ %>
+            Latest: <strong><%= pendingInstructors[0].name %></strong> applied
+            <% if(pendingInstructors[0].expertise){ %> · Expertise: <%= pendingInstructors[0].expertise %><% } %>
+            <% if(pendingInstructors[0].appliedAt){ %> · <%= pendingInstructors[0].appliedAt %><% } %>
+          <% } else { %>
+            Review and approve or reject pending instructor applications.
+          <% } %>
+        </div>
+      </div>
+      <div class="pb-actions">
+        <a href="/admin/pending" class="pb-btn review"><i class="fas fa-eye"></i> Review Now</a>
+        <button class="pb-btn dismiss" onclick="document.getElementById('pendingBanner').remove()">Dismiss</button>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Stat cards — all dynamic from server -->
+    <div class="stats">
+
+      <div class="stat">
+        <div class="stat-ic ic-purple"><i class="fas fa-users"></i></div>
+        <div>
+          <div class="stat-lbl">Total Users</div>
+          <div class="stat-val"><%= stats.totalUsers.toLocaleString('en-IN') %></div>
+          <span class="stat-chg <%= stats.userGrowth >= 0 ? 'chg-up' : 'chg-down' %>">
+            <i class="fas fa-arrow-<%= stats.userGrowth >= 0 ? 'up' : 'down' %>"></i>
+            <%= Math.abs(stats.userGrowth) %>% from last month
+          </span>
+        </div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-ic ic-blue"><i class="fas fa-book-open"></i></div>
+        <div>
+          <div class="stat-lbl">Total Courses</div>
+          <div class="stat-val"><%= stats.totalCourses.toLocaleString('en-IN') %></div>
+          <span class="stat-chg <%= stats.courseGrowth >= 0 ? 'chg-up' : 'chg-down' %>">
+            <i class="fas fa-arrow-<%= stats.courseGrowth >= 0 ? 'up' : 'down' %>"></i>
+            <%= Math.abs(stats.courseGrowth) %>% from last month
+          </span>
+        </div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-ic ic-green"><i class="fas fa-user-graduate"></i></div>
+        <div>
+          <div class="stat-lbl">Total Enrollments</div>
+          <div class="stat-val"><%= stats.totalEnrollments.toLocaleString('en-IN') %></div>
+          <span class="stat-chg <%= stats.enrollmentGrowth >= 0 ? 'chg-up' : 'chg-down' %>">
+            <i class="fas fa-arrow-<%= stats.enrollmentGrowth >= 0 ? 'up' : 'down' %>"></i>
+            <%= Math.abs(stats.enrollmentGrowth) %>% from last month
+          </span>
+        </div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-ic ic-yellow"><i class="fas fa-star"></i></div>
+        <div>
+          <div class="stat-lbl">Total Reviews</div>
+          <div class="stat-val"><%= stats.totalReviews.toLocaleString('en-IN') %></div>
+          <span class="stat-chg <%= stats.reviewGrowth >= 0 ? 'chg-up' : 'chg-down' %>">
+            <i class="fas fa-arrow-<%= stats.reviewGrowth >= 0 ? 'up' : 'down' %>"></i>
+            <%= Math.abs(stats.reviewGrowth) %>% from last month
+          </span>
+        </div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-ic ic-red"><i class="fas fa-rupee-sign"></i></div>
+        <div>
+          <div class="stat-lbl">Total Revenue</div>
+          <div class="stat-val">₹<%= stats.totalRevenue.toLocaleString('en-IN') %></div>
+          <span class="stat-chg <%= stats.revenueGrowth >= 0 ? 'chg-up' : 'chg-down' %>">
+            <i class="fas fa-arrow-<%= stats.revenueGrowth >= 0 ? 'up' : 'down' %>"></i>
+            <%= Math.abs(stats.revenueGrowth) %>% from last month
+          </span>
+        </div>
+      </div>
+
+    </div><!-- /stats -->
+
+    <!-- Charts row -->
+    <div class="row-2">
+
+      <!-- Enrollment chart (labels + data injected from server) -->
+      <div class="card">
+        <div class="ch">
+          <h3>Enrollment Overview</h3>
+          <div class="ch-legend">
+            <span><span class="ld p"></span>Enrollments</span>
+            <span><span class="ld b"></span>Revenue (₹)</span>
+          </div>
+          <select class="period" onchange="window.location.href='/admin/dashboard?period='+this.value">
+            <option value="this_month"  <%= chartPeriod==='this_month'  ?'selected':'' %>>This Month</option>
+            <option value="last_month"  <%= chartPeriod==='last_month'  ?'selected':'' %>>Last Month</option>
+            <option value="this_year"   <%= chartPeriod==='this_year'   ?'selected':'' %>>This Year</option>
+          </select>
+        </div>
+        <canvas id="enrollChart" height="105"></canvas>
+      </div>
+
+      <!-- Recent users — dynamic -->
+      <div class="card">
+        <div class="ch">
+          <h3>Recent Users</h3>
+          <a href="/admin/users" class="view-all">View All</a>
+        </div>
+        <div class="user-rows">
+          <% recentUsers.forEach(function(u){ %>
+            <div class="urow">
+              <div class="uav">
+  <%= u.initials || u.FullName.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase() %>
+</div>
+
+<div class="uinfo">
+  <div class="uname"><%= u.FullName %></div>
+  <div class="uemail"><%= u.Email %></div>
+</div>
+              <span class="rtag <%= u.Role.toLowerCase() %>"><%= u.Role %></span>
+              <span class="utime"><%= u.timeAgo %></span>
+            </div>
+          <% }) %>
+          <% if(!recentUsers.length){ %>
+            <p style="font-size:.78rem;color:var(--muted);text-align:center;padding:1rem 0">No users yet.</p>
+          <% } %>
+        </div>
+      </div>
+
+    </div><!-- /row-2 -->
+
+    <!-- Bottom row -->
+    <div class="row-3">
+
+      <!-- Top courses — dynamic -->
+      <div class="card">
+        <div class="ch">
+          <h3>Top Courses</h3>
+          <a href="/admin/courses" class="view-all">View All</a>
+        </div>
+        <div class="c-list">
+          <% const rankCls = ['r1','r2','r3','r4','r4']; %>
+          <% topCourses.forEach(function(c, i){ %>
+            <div class="crow">
+              <span class="crnk <%= rankCls[i] || 'r4' %>"><%= i+1 %></span>
+              <div class="cthumb"><i class="fas fa-laptop-code"></i></div>
+              <div class="cinfo">
+                <div class="cname"><%= c.title %></div>
+                <div class="cinst"><%= c.instructorName %></div>
+              </div>
+              <div class="cenroll">
+                <strong><%= (c.enrollmentCount||0).toLocaleString('en-IN') %></strong>
+                <span>Enrollments</span>
+              </div>
+            </div>
+          <% }) %>
+          <% if(!topCourses.length){ %>
+            <p style="font-size:.78rem;color:var(--muted);text-align:center;padding:1rem 0">No courses yet.</p>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Category distribution — dynamic -->
+      <div class="card">
+        <div class="ch"><h3>Category Distribution</h3></div>
+        <div class="cat-body">
+          <div class="donut-wrap">
+            <canvas id="catChart" width="148" height="148"></canvas>
+            <div class="donut-center">
+              <strong><%= stats.totalCourses %></strong>
+              <span>Total<br>Courses</span>
+            </div>
+          </div>
+          <div class="cat-legend">
+            <% categoryDistribution.forEach(function(c){ %>
+              <div class="catrow">
+                <span class="catdot" style="background:<%= c.color %>"></span>
+                <span class="catname"><%= c.name %></span>
+                <span class="catval"><%= c.pct %>% (<%= c.count %>)</span>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- System overview — dynamic -->
+      <div class="card">
+        <div class="ch"><h3>System Overview</h3></div>
+        <div class="sys-rows">
+          <div class="srow">
+            <div class="sic blue"><i class="fas fa-database"></i></div>
+            <div class="sinfo">
+              <span>Total Storage Used</span>
+              <div class="sbar"><div class="sfill" style="width:<%= systemInfo.storagePercent %>%"></div></div>
+            </div>
+            <span class="sval"><%= systemInfo.storageUsed %> / <%= systemInfo.storageTotal %></span>
+          </div>
+          <div class="srow">
+            <div class="sic purple"><i class="fas fa-user-circle"></i></div>
+            <span class="slbl">Active Users Online</span>
+            <span class="sval green"><%= systemInfo.activeUsers %></span>
+          </div>
+          <div class="srow">
+            <div class="sic green"><i class="fas fa-check-circle"></i></div>
+            <span class="slbl">Server Status</span>
+            <span class="sval green"><%= systemInfo.serverStatus %></span>
+          </div>
+          <div class="srow">
+            <div class="sic yellow"><i class="fas fa-sync"></i></div>
+            <span class="slbl">Last Backup</span>
+            <span class="sval"><%= systemInfo.lastBackup %></span>
+          </div>
+          <div class="srow">
+            <div class="sic red"><i class="fas fa-clock"></i></div>
+            <span class="slbl">System Uptime</span>
+            <span class="sval"><%= systemInfo.uptime %></span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /row-3 -->
+
+    <!-- Recent Activities — dynamic -->
+    <div class="card">
+      <div class="ch">
+        <h3>Recent Activities</h3>
+        <a href="/admin/logs" class="view-all">View All</a>
+      </div>
+      <div class="act-grid">
+        <% recentActivities.forEach(function(a){ %>
+          <div class="aitem">
+            <div class="aic <%= a.colorClass %>"><i class="fas <%= a.icon %>"></i></div>
+            <div>
+              <div class="atitle"><%= a.title %></div>
+              <div class="adesc"><%= a.description %></div>
+              <div class="atime"><%= a.timeAgo %></div>
+            </div>
+          </div>
+        <% }) %>
+        <% if(!recentActivities.length){ %>
+          <p style="font-size:.78rem;color:var(--muted)">No recent activity.</p>
+        <% } %>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ══ LOGOUT CONFIRMATION MODAL ══ -->
+<div class="modal-overlay" id="logoutOverlay">
+  <div class="logout-modal">
+    <div class="lm-bar"></div>
+    <div class="lm-icon"><i class="fas fa-sign-out-alt"></i></div>
+    <h2 class="lm-title">Confirm Logout</h2>
+    <p class="lm-desc">You're about to sign out of your admin session.<br>Any unsaved changes will be lost.</p>
+    <div class="lm-chip">
+      <div class="lm-chip-av"><%= admin.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() %></div>
+      <div>
+        <div class="lm-chip-name"><%= admin.name %></div>
+        <div class="lm-chip-role"><%= admin.role || 'Super Admin' %> · <%= admin.email %></div>
+      </div>
+    </div>
+    <div class="lm-actions">
+      <button class="lm-btn lm-cancel" id="logoutCancel"><i class="fas fa-arrow-left"></i> Stay</button>
+      <a href="/auth/logout" class="lm-btn lm-confirm"><i class="fas fa-sign-out-alt"></i> Yes, Logout</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SCRIPTS ══════════════ -->
+<script>
+/* Sidebar accordion */
+document.querySelectorAll('.s-item.has-ch').forEach(el=>{
+  el.addEventListener('click',()=>el.closest('.s-group').classList.toggle('open'));
+});
+document.querySelectorAll('.s-group .s-item.active').forEach(el=>{
+  el.closest('.s-group').classList.add('open');
+});
+
+/* Mobile sidebar */
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+
+/* Toast dismiss */
+function closeToast(btn){
+  const t=btn.closest('.toast');
+  t.style.animation='toastOut .3s ease forwards';
+  setTimeout(()=>t.remove(),300);
+}
+document.querySelectorAll('.toast').forEach((t,i)=>{
+  setTimeout(()=>{
+    if(t.isConnected){t.style.animation='toastOut .3s ease forwards';setTimeout(()=>t.remove(),300);}
+  },7000+i*600);
+});
+
+/* ── Enrollment Chart (server-side data injected) ── */
+// (()=>{
+//   const ctx = document.getElementById('enrollChart');
+//   if(!ctx) return;
+
+//   // Data injected from Express — chartData is set below
+//   const chartLabels      = <%- JSON.stringify(chartData.labels) %>;
+//   const chartEnrollments = <%- JSON.stringify(chartData.enrollments) %>;
+//   const chartRevenue     = <%- JSON.stringify(chartData.revenue) %>;
+
+//   new Chart(ctx,{
+//     type:'line',
+//     data:{
+//       labels: chartLabels,
+//       datasets:[
+//         {
+//           label:'Enrollments',
+//           data: chartEnrollments,
+//           borderColor:'#6c63ff',
+//           backgroundColor:'rgba(108,99,255,.08)',
+//           borderWidth:2.5, pointRadius:3,
+//           pointBackgroundColor:'#6c63ff',
+//           tension:.42, fill:true
+//         },
+//         {
+//           label:'Revenue (₹)',
+//           data: chartRevenue,
+//           borderColor:'#3b82f6',
+//           backgroundColor:'transparent',
+//           borderWidth:2.5, pointRadius:3,
+//           pointBackgroundColor:'#3b82f6',
+//           tension:.42,
+//           yAxisID:'y1'
+//         }
+//       ]
+//     },
+//     options:{
+//       responsive:true,
+//       interaction:{mode:'index',intersect:false},
+//       plugins:{legend:{display:false}},
+//       scales:{
+//         y:{ beginAtZero:true, grid:{color:'rgba(0,0,0,.04)'}, ticks:{font:{size:10},color:'#94a3b8'} },
+//         y1:{ position:'right', beginAtZero:true, grid:{drawOnChartArea:false},
+//              ticks:{font:{size:10},color:'#94a3b8',callback:v=>v>=1000?v/1000+'K':v} },
+//         x:{ grid:{display:false}, ticks:{font:{size:10},color:'#94a3b8'} }
+//       }
+//     }
+//   });
+// })();
+
+// /* ── Category Donut (server-side data injected) ── */
+// (()=>{
+//   const ctx = document.getElementById('catChart');
+//   if(!ctx) return;
+
+//   const catLabels = <%- JSON.stringify(categoryDistribution.map(c=>c.name)) %>;
+//   const catCounts = <%- JSON.stringify(categoryDistribution.map(c=>c.count)) %>;
+//   const catColors = <%- JSON.stringify(categoryDistribution.map(c=>c.color)) %>;
+
+//   new Chart(ctx,{
+//     type:'doughnut',
+//     data:{
+//       labels: catLabels,
+//       datasets:[{
+//         data: catCounts,
+//         backgroundColor: catColors,
+//         borderWidth:2, borderColor:'#fff'
+//       }]
+//     },
+//     options:{cutout:'68%', plugins:{legend:{display:false}}}
+//   });
+// })();
+
+// /* ── Socket.io — real-time instructor request flash ── */
+// if(typeof io!=='undefined'){
+//   const socket = io();
+
+//   socket.on('instructor:registration_request', data=>{
+//     const wrap = document.getElementById('flash-wrap');
+//     const t    = document.createElement('div');
+//     t.className='toast instructor_request';
+//     t.innerHTML=`
+//       <div class="toast-icon"><i class="fas fa-user-tie"></i></div>
+//       <div class="toast-body">
+//         <div class="toast-title">New Instructor Request</div>
+//         <div class="toast-msg">
+//           <strong>${esc(data.name)}</strong> applied to become an instructor.<br>
+//           ${data.expertise ? 'Expertise: '+esc(data.expertise) : ''}
+//         </div>
+//         <div class="toast-actions">
+//           <a href="/admin/instructors/${esc(data.userId)}/approve" class="t-btn approve"><i class="fas fa-check"></i> Approve</a>
+//           <a href="/admin/instructors/${esc(data.userId)}/reject"  class="t-btn reject"><i class="fas fa-times"></i> Reject</a>
+//           <a href="/admin/pending" class="t-btn view">View All</a>
+//         </div>
+//       </div>
+//       <button class="toast-close" onclick="closeToast(this)"><i class="fas fa-times"></i></button>
+//       <div class="toast-bar"></div>`;
+//     wrap.prepend(t);
+
+//     /* bump topbar bell badge */
+//     let b = document.getElementById('notifBadge');
+//     if(!b){
+//       b = document.createElement('span');
+//       b.id = 'notifBadge'; b.className = 'notif-badge';
+//       document.getElementById('notifBtn').appendChild(b);
+//     }
+//     b.textContent = (parseInt(b.textContent)||0) + 1;
+
+//     /* bump sidebar pills */
+//     ['sidebarPill','sidebarInline'].forEach(id=>{
+//       let el = document.getElementById(id);
+//       if(!el){
+//         el = document.createElement('span');
+//         el.id = id;
+//         el.className = id==='sidebarPill' ? 'badge-pill' : 'badge-inline';
+//         /* append to correct parent if missing */
+//       }
+//       el.textContent = (parseInt(el.textContent)||0) + 1;
+//     });
+
+//     /* update or show pending banner */
+//     let banner = document.getElementById('pendingBanner');
+//     if(!banner){
+//       banner = document.createElement('div');
+//       banner.id = 'pendingBanner';
+//       banner.className = 'pending-banner';
+//       document.querySelector('.content').prepend(banner);
+//     }
+//     const currentCount = (parseInt(banner.dataset.count)||0) + 1;
+//     banner.dataset.count = currentCount;
+//     banner.innerHTML = `
+//       <div class="pb-pulse"></div>
+//       <div class="pb-icon"><i class="fas fa-user-clock"></i></div>
+//       <div class="pb-body">
+//         <div class="pb-title">${currentCount} Instructor ${currentCount===1?'Request':'Requests'} Awaiting Approval</div>
+//         <div class="pb-desc">Latest: <strong>${esc(data.name)}</strong> just applied${data.expertise?' · Expertise: '+esc(data.expertise):''}</div>
+//       </div>
+//       <div class="pb-actions">
+//         <a href="/admin/instructors/pending" class="pb-btn review"><i class="fas fa-eye"></i> Review Now</a>
+//         <button class="pb-btn dismiss" onclick="this.closest('#pendingBanner').remove()">Dismiss</button>
+//       </div>`;
+
+//     /* auto-dismiss toast after 10s */
+//     setTimeout(()=>{
+//       if(t.isConnected){t.style.animation='toastOut .3s ease forwards';setTimeout(()=>t.remove(),300);}
+//     },10000);
+//   });
+// }
+
+/* ── Profile dropdown ── */
+const adminPill = document.getElementById('adminPill');
+const profileDropdown = document.getElementById('profileDropdown');
+
+adminPill.addEventListener('click', () => {
+  const isOpen = profileDropdown.classList.contains('show');
+  profileDropdown.classList.toggle('show', !isOpen);
+  adminPill.classList.toggle('open', !isOpen);
+});
+
+document.addEventListener('click', e => {
+  if (!adminPill.contains(e.target)) {
+    profileDropdown.classList.remove('show');
+    adminPill.classList.remove('open');
+  }
+});
+
+/* ── Logout modal ── */
+const logoutOverlay = document.getElementById('logoutOverlay');
+
+document.getElementById('logoutTrigger').addEventListener('click', () => {
+  profileDropdown.classList.remove('show');
+  adminPill.classList.remove('open');
+  logoutOverlay.classList.add('show');
+});
+
+document.getElementById('logoutCancel').addEventListener('click', () => {
+  logoutOverlay.classList.remove('show');
+});
+
+logoutOverlay.addEventListener('click', e => {
+  if (e.target === logoutOverlay) logoutOverlay.classList.remove('show');
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    logoutOverlay.classList.remove('show');
+    profileDropdown.classList.remove('show');
+    adminPill.classList.remove('open');
+  }
+});
+
+function esc(s){
+  const d=document.createElement('div');
+  d.appendChild(document.createTextNode(String(s)));
+  return d.innerHTML;
+}
+</script>
+</body>
+</html>

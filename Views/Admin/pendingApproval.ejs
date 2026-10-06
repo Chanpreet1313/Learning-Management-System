@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pending Instructor Approvals – EduLearn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    /* ══════════════════════════════════════════
+   ROOT & RESET
+══════════════════════════════════════════ */
+    :root {
+      --sidebar: #1e1756;
+      --sidebar-w: 220px;
+      --topbar-h: 60px;
+      --bg: #f3f4f9;
+      --card: #fff;
+      --border: #e6e9f4;
+      --text: #1a1d3a;
+      --muted: #7b82a8;
+      --purple: #5b4de8;
+      --purple-light: #ede9fd;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --green-light: #d1fae5;
+      --yellow: #f59e0b;
+      --yellow-light: #fef3c7;
+      --red: #ef4444;
+      --red-light: #fee2e2;
+      --orange: #f97316;
+      --r: 12px;
+      --sh: 0 1px 8px rgba(0, 0, 0, .07);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      font-size: 14px
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit
+    }
+
+    ul {
+      list-style: none
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none
+    }
+
+    input,
+    select {
+      font-family: inherit
+    }
+
+    /* ══════════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════════ */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--sidebar);
+      height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 200;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, .06) transparent;
+    }
+
+    .s-logo {
+      padding: 1rem .9rem 1rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .07);
+      flex-shrink: 0;
+    }
+
+    .s-logo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: .9rem;
+    }
+
+    .brand {
+      font-size: .93rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1
+    }
+
+    .brand-sub {
+      font-size: .6rem;
+      color: rgba(255, 255, 255, .35);
+      margin-top: 1px
+    }
+
+    .s-nav {
+      flex: 1;
+      padding: .7rem .6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1px
+    }
+
+    .s-section {
+      font-size: .58rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: rgba(255, 255, 255, .22);
+      padding: .7rem .45rem .2rem;
+      text-transform: uppercase
+    }
+
+    .s-item {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .52rem .7rem;
+      border-radius: 8px;
+      color: rgba(255, 255, 255, .5);
+      font-size: .8rem;
+      font-weight: 500;
+      transition: all .16s;
+      cursor: pointer;
+    }
+
+    .s-item:hover {
+      background: rgba(255, 255, 255, .07);
+      color: #fff
+    }
+
+    .s-item.active {
+      background: rgba(255, 255, 255, .1);
+      color: #fff
+    }
+
+    .s-item i.si {
+      width: 14px;
+      text-align: center;
+      font-size: .8rem;
+      flex-shrink: 0
+    }
+
+    .s-item span {
+      flex: 1
+    }
+
+    .s-item .arr {
+      font-size: .58rem;
+      color: rgba(255, 255, 255, .25)
+    }
+
+    .s-group {
+      display: flex;
+      flex-direction: column
+    }
+
+    .s-children {
+      display: none;
+      flex-direction: column;
+      padding-left: 1.3rem;
+      gap: 1px;
+      margin-top: 1px
+    }
+
+    .s-group.open .s-children {
+      display: flex
+    }
+
+    .s-group.open .arr {
+      transform: rotate(90deg)
+    }
+
+    .s-child {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .42rem .65rem;
+      border-radius: 7px;
+      color: rgba(255, 255, 255, .4);
+      font-size: .77rem;
+      transition: all .15s;
+    }
+
+    .s-child:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, .05)
+    }
+
+    .s-child.active {
+      color: #fff;
+      background: rgba(91, 77, 232, .35)
+    }
+
+    .s-child .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .25);
+      flex-shrink: 0
+    }
+
+    .s-child.active .dot {
+      background: var(--purple)
+    }
+
+    .s-child .cpill {
+      background: var(--red);
+      color: #fff;
+      font-size: .58rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 20px;
+      margin-left: auto;
+    }
+
+    .s-user {
+      padding: .8rem .9rem;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      border-top: 1px solid rgba(255, 255, 255, .07);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .s-av {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+
+    .s-uname {
+      font-size: .78rem;
+      font-weight: 700;
+      color: #fff
+    }
+
+    .s-urole {
+      font-size: .64rem;
+      color: rgba(255, 255, 255, .35)
+    }
+
+    .s-user .arr {
+      color: rgba(255, 255, 255, .25);
+      font-size: .6rem;
+      margin-left: auto
+    }
+
+    /* ══════════════════════════════════════════
+   MAIN
+══════════════════════════════════════════ */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh
+    }
+
+    /* Topbar */
+    .topbar {
+      height: var(--topbar-h);
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 1.5rem;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .menu-btn {
+      color: var(--muted);
+      font-size: .95rem;
+      padding: .3rem;
+      display: none
+    }
+
+    .tb-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text)
+    }
+
+    .tb-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: .8rem
+    }
+
+    .tb-search {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .45rem .9rem;
+      width: 220px;
+    }
+
+    .tb-search i {
+      color: var(--muted);
+      font-size: .8rem
+    }
+
+    .tb-search input {
+      background: none;
+      border: none;
+      outline: none;
+      font-size: .8rem;
+      color: var(--text);
+      width: 100%
+    }
+
+    .tb-search input::placeholder {
+      color: var(--muted)
+    }
+
+    .notif-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: .85rem;
+      position: relative;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--red);
+      color: #fff;
+      font-size: .56rem;
+      font-weight: 800;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+    }
+
+    .admin-chip {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .3rem .5rem;
+      border-radius: 9px;
+      cursor: pointer
+    }
+
+    .admin-chip:hover {
+      background: var(--bg)
+    }
+
+    .admin-av {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+
+    .admin-name {
+      font-size: .8rem;
+      font-weight: 700
+    }
+
+    .admin-role {
+      font-size: .65rem;
+      color: var(--muted)
+    }
+
+    .admin-chip i {
+      color: var(--muted);
+      font-size: .62rem
+    }
+
+    /* ══════════════════════════════════════════
+   CONTENT
+══════════════════════════════════════════ */
+    .content {
+      padding: 1.4rem 1.5rem;
+      flex: 1
+    }
+
+    /* Stat cards */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.3rem;
+    }
+
+    .scard {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 1.1rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: var(--sh);
+    }
+
+    .scard-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .scard-icon.pending {
+      background: #ede9fd;
+      color: var(--purple)
+    }
+
+    .scard-icon.approved {
+      background: var(--green-light);
+      color: var(--green)
+    }
+
+    .scard-icon.rejected {
+      background: var(--red-light);
+      color: var(--red)
+    }
+
+    .scard-icon.total {
+      background: #dbeafe;
+      color: var(--blue)
+    }
+
+    .scard-val {
+      font-size: 1.7rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: .18rem
+    }
+
+    .scard-lbl {
+      font-size: .78rem;
+      color: var(--muted)
+    }
+
+    .scard-sub {
+      font-size: .7rem;
+      margin-top: .2rem
+    }
+
+    .scard-sub.amber {
+      color: var(--orange)
+    }
+
+    .scard-sub.green {
+      color: var(--green)
+    }
+
+    .scard-sub.red {
+      color: var(--red)
+    }
+
+    .scard-sub.blue {
+      color: var(--blue)
+    }
+
+    /* Filter bar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: .8rem 1rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--sh);
+      flex-wrap: wrap;
+    }
+
+    .fb-search {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: .48rem .85rem;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .fb-search i {
+      color: var(--muted);
+      font-size: .8rem
+    }
+
+    .fb-search input {
+      background: none;
+      border: none;
+      outline: none;
+      font-size: .8rem;
+      color: var(--text);
+      width: 100%
+    }
+
+    .fb-search input::placeholder {
+      color: var(--muted)
+    }
+
+    .fb-select {
+      padding: .48rem .9rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      font-size: .8rem;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      padding-right: 1.8rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237b82a8'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right .65rem center;
+    }
+
+    .fb-refresh {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .48rem 1rem;
+      border-radius: 9px;
+      border: 1px solid var(--purple);
+      color: var(--purple);
+      font-size: .8rem;
+      font-weight: 700;
+      background: #fff;
+      transition: all .15s;
+    }
+
+    .fb-refresh:hover {
+      background: var(--purple-light)
+    }
+
+    .fb-refresh i {
+      font-size: .78rem
+    }
+
+    /* Table card */
+    .table-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      box-shadow: var(--sh);
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .tbl {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    .tbl thead tr {
+      border-bottom: 1px solid var(--border)
+    }
+
+    .tbl th {
+      padding: .75rem 1rem;
+      text-align: left;
+      font-size: .68rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .tbl tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .12s
+    }
+
+    .tbl tbody tr:last-child {
+      border-bottom: none
+    }
+
+    .tbl tbody tr:hover {
+      background: #fafbff
+    }
+
+    .tbl td {
+      padding: .85rem 1rem;
+      vertical-align: middle
+    }
+
+    /* Instructor cell */
+    .instr-cell {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+
+    .instr-av {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+
+    .instr-av img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover
+    }
+
+    .instr-name {
+      font-size: .84rem;
+      font-weight: 700
+    }
+
+    .instr-email {
+      font-size: .71rem;
+      color: var(--muted)
+    }
+
+    /* Expertise tag */
+    .exp-tag {
+      display: inline-block;
+      padding: .28rem .75rem;
+      border-radius: 20px;
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--purple);
+      background: var(--purple-light);
+      white-space: nowrap;
+    }
+
+    /* Applied date */
+    .date-cell {
+      display: flex;
+      align-items: flex-start;
+      gap: .45rem
+    }
+
+    .date-cell i {
+      color: var(--muted);
+      font-size: .78rem;
+      margin-top: 2px;
+      flex-shrink: 0
+    }
+
+    .date-val {
+      font-size: .8rem;
+      font-weight: 600
+    }
+
+    .date-time {
+      font-size: .7rem;
+      color: var(--muted)
+    }
+
+    /* Documents */
+    .doc-cell {
+      display: flex;
+      align-items: flex-start;
+      gap: .45rem
+    }
+
+    .doc-cell i {
+      font-size: .82rem;
+      margin-top: 1px;
+      flex-shrink: 0
+    }
+
+    .doc-cell i.ok {
+      color: var(--green)
+    }
+
+    .doc-cell i.warn {
+      color: var(--yellow)
+    }
+
+    .doc-status {
+      font-size: .78rem;
+      font-weight: 600
+    }
+
+    .doc-status.ok {
+      color: var(--green)
+    }
+
+    .doc-status.warn {
+      color: var(--yellow)
+    }
+
+    .doc-note {
+      font-size: .68rem;
+      color: var(--muted)
+    }
+
+    /* Status badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: .3rem .75rem;
+      border-radius: 20px;
+      font-size: .72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-badge.pending {
+      background: var(--yellow-light);
+      color: #92400e
+    }
+
+    .status-badge.approved {
+      background: var(--green-light);
+      color: #065f46
+    }
+
+    .status-badge.rejected {
+      background: var(--red-light);
+      color: #991b1b
+    }
+
+    /* Action buttons */
+    .action-cell {
+      display: flex;
+      align-items: center;
+      gap: .45rem
+    }
+
+    .btn-approve {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .32rem .75rem;
+      border-radius: 7px;
+      border: 1.5px solid var(--green);
+      color: var(--green);
+      font-size: .74rem;
+      font-weight: 700;
+      background: #fff;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+
+    .btn-approve:hover {
+      background: var(--green-light)
+    }
+
+    .btn-reject {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .32rem .75rem;
+      border-radius: 7px;
+      border: 1.5px solid var(--red);
+      color: var(--red);
+      font-size: .74rem;
+      font-weight: 700;
+      background: #fff;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+
+    .btn-reject:hover {
+      background: var(--red-light)
+    }
+
+    .btn-more {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: .8rem;
+      flex-shrink: 0;
+      transition: all .15s;
+    }
+
+    .btn-more:hover {
+      background: var(--bg);
+      color: var(--text)
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .6rem;
+    }
+
+    .empty-state i {
+      font-size: 2.2rem;
+      color: #d1d5db
+    }
+
+    .empty-state p {
+      font-size: .85rem;
+      color: var(--muted)
+    }
+
+    /* Pagination */
+    .pag-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .8rem 1.1rem;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+
+    .pag-info {
+      font-size: .78rem;
+      color: var(--muted)
+    }
+
+    .pag-btns {
+      display: flex;
+      align-items: center;
+      gap: .35rem
+    }
+
+    .pag-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: #fff;
+      transition: all .15s;
+      cursor: pointer;
+    }
+
+    .pag-btn:hover:not(:disabled) {
+      background: var(--bg);
+      color: var(--text)
+    }
+
+    .pag-btn.active {
+      background: var(--purple);
+      color: #fff;
+      border-color: var(--purple)
+    }
+
+    .pag-btn:disabled {
+      opacity: .4;
+      cursor: not-allowed
+    }
+
+    /* Confirm Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .45);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 18px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, .18);
+      animation: modalIn .25s ease;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(.94)
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1)
+      }
+    }
+
+    .modal-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-icon.approve {
+      background: var(--green-light);
+      color: var(--green)
+    }
+
+    .modal-icon.reject {
+      background: var(--red-light);
+      color: var(--red)
+    }
+
+    .modal h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: .4rem
+    }
+
+    .modal p {
+      font-size: .82rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 1.2rem
+    }
+
+    .modal-name {
+      font-weight: 700;
+      color: var(--text)
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: .6rem
+    }
+
+    .modal-cancel {
+      flex: 1;
+      padding: .6rem;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: #fff;
+    }
+
+    .modal-cancel:hover {
+      background: var(--bg)
+    }
+
+    .modal-confirm {
+      flex: 1;
+      padding: .6rem;
+      border-radius: 9px;
+      border: none;
+      font-size: .82rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .modal-confirm.approve {
+      background: var(--green)
+    }
+
+    .modal-confirm.reject {
+      background: var(--red)
+    }
+
+    /* Sidebar overlay for mobile */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .4);
+      z-index: 190
+    }
+
+    /* Flash toast */
+    #flash-wrap {
+      position: fixed;
+      top: 1rem;
+      right: 1.2rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      width: 340px;
+      pointer-events: none
+    }
+
+    .toast {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, .13);
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+      padding: .85rem 1rem;
+      border-left: 4px solid var(--purple);
+      pointer-events: all;
+      animation: toastIn .35s cubic-bezier(.34, 1.56, .64, 1) both;
+    }
+
+    .toast.success {
+      border-left-color: var(--green)
+    }
+
+    .toast.error {
+      border-left-color: var(--red)
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateX(110%)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    @keyframes toastOut {
+      to {
+        opacity: 0;
+        transform: translateX(110%)
+      }
+    }
+
+    .ti {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .85rem
+    }
+
+    .toast .ti {
+      background: rgba(91, 77, 232, .1);
+      color: var(--purple)
+    }
+
+    .toast.success .ti {
+      background: rgba(16, 185, 129, .1);
+      color: var(--green)
+    }
+
+    .toast.error .ti {
+      background: rgba(239, 68, 68, .1);
+      color: var(--red)
+    }
+
+    .t-title {
+      font-size: .8rem;
+      font-weight: 700;
+      margin-bottom: 1px
+    }
+
+    .t-msg {
+      font-size: .73rem;
+      color: var(--muted)
+    }
+
+    .t-close {
+      background: none;
+      border: none;
+      color: #aab;
+      font-size: .7rem;
+      margin-left: auto;
+      flex-shrink: 0;
+      padding: .1rem
+    }
+
+    .t-close:hover {
+      color: var(--text)
+    }
+
+    @media(max-width:1100px) {
+      .stat-row {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+
+    @media(max-width:860px) {
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform .25s
+      }
+
+      .sidebar.open {
+        transform: none
+      }
+
+      .sidebar-overlay.open {
+        display: block
+      }
+
+      .main {
+        margin-left: 0
+      }
+
+      .menu-btn {
+        display: flex
+      }
+
+      .stat-row {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .tbl th:nth-child(4),
+      .tbl td:nth-child(4) {
+        display: none
+      }
+    }
+
+    @media(max-width:580px) {
+      .stat-row {
+        grid-template-columns: 1fr
+      }
+
+      .tb-search {
+        display: none
+      }
+
+      .tbl th:nth-child(3),
+      .tbl td:nth-child(3) {
+        display: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══ FLASH TOASTS ══ -->
+  <div id="flash-wrap">
+    <% const _flashes=typeof flashMessages !=='undefined' ? flashMessages : []; %>
+      <% _flashes.forEach(function(f){ %>
+        <div class="toast <%= f.type %>">
+          <div class="ti">
+            <% if(f.type==='success' ){ %><i class="fas fa-check"></i>
+              <%}else if(f.type==='error' ){ %><i class="fas fa-times"></i>
+                <%}else{ %><i class="fas fa-info-circle"></i>
+                  <%}%>
+          </div>
+          <div style="flex:1">
+            <div class="t-title">
+              <%= f.title %>
+            </div>
+            <div class="t-msg">
+              <%= f.message %>
+            </div>
+          </div>
+          <button class="t-close" onclick="closeToast(this)"><i class="fas fa-times"></i></button>
+        </div>
+        <% }) %>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+      <div class="modal-icon" id="modalIcon"><i id="modalIconI" class="fas fa-check"></i></div>
+      <h3 id="modalTitle">Confirm Action</h3>
+      <p id="modalDesc">Are you sure?</p>
+      <div class="modal-actions">
+        <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+        <form id="modalForm" method="POST" style="flex:1">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="_method" value="PATCH" />
+          <button type="submit" class="modal-confirm" id="modalConfirmBtn">
+            Confirm
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SIDEBAR OVERLAY ══ -->
+  <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="s-logo">
+      <div class="s-logo-icon"><i class="fas fa-graduation-cap"></i></div>
+      <div>
+        <div class="brand">EduLearn</div>
+        <div class="brand-sub">Learning Management System</div>
+      </div>
+    </div>
+
+    <nav class="s-nav">
+      <a href="/admin/admin-dashboard" class="s-item">
+        <i class="si fas fa-home"></i><span>Dashboard</span>
+      </a>
+
+      <div class="s-section">Management</div>
+
+      <div class="s-group">
+        <div class="s-item has-ch"><i class="si fas fa-users"></i><span>Users</span><i
+            class="arr fas fa-chevron-right"></i></div>
+        <div class="s-children">
+          <a href="/admin/users" class="s-child"><span class="dot"></span>All Users</a>
+          <a href="/admin/users/create" class="s-child"><span class="dot"></span>Add User</a>
+        </div>
+      </div>
+
+      <div class="s-group">
+        <div class="s-item has-ch"><i class="si fas fa-book"></i><span>Courses</span><i
+            class="arr fas fa-chevron-right"></i></div>
+        <div class="s-children">
+          <a href="/admin/courses" class="s-child"><span class="dot"></span>All Courses</a>
+          <a href="/admin/courses/create" class="s-child"><span class="dot"></span>Add Course</a>
+        </div>
+      </div>
+
+      <div class="s-group">
+        <div class="s-item has-ch"><i class="si fas fa-layer-group"></i><span>Categories</span><i
+            class="arr fas fa-chevron-right"></i></div>
+        <div class="s-children">
+          <a href="/admin/categories" class="s-child"><span class="dot"></span>All Categories</a>
+        </div>
+      </div>
+
+      <div class="s-group open">
+        <div class="s-item has-ch active"><i class="si fas fa-chalkboard-teacher"></i><span>Instructors</span><i
+            class="arr fas fa-chevron-right"></i></div>
+        <div class="s-children">
+          <a href="/admin/instructors" class="s-child"><span class="dot"></span>All Instructors</a>
+          <a href="/admin/instructors/pending" class="s-child active">
+            <span class="dot"></span>Pending Approval
+            <% if(stats.pending> 0){ %><span class="cpill">
+                <%= stats.pending %>
+              </span>
+              <% } %>
+          </a>
+        </div>
+      </div>
+
+      <a href="/admin/enrollments" class="s-item"><i class="si fas fa-user-check"></i><span>Enrollments</span><i
+          class="arr fas fa-chevron-right"></i></a>
+      <a href="/admin/reviews" class="s-item"><i class="si fas fa-star"></i><span>Reviews</span><i
+          class="arr fas fa-chevron-right"></i></a>
+      <a href="/admin/payments" class="s-item"><i class="si fas fa-credit-card"></i><span>Payments</span><i
+          class="arr fas fa-chevron-right"></i></a>
+      <a href="/admin/certificates" class="s-item"><i class="si fas fa-certificate"></i><span>Certificates</span><i
+          class="arr fas fa-chevron-right"></i></a>
+
+      <div class="s-section">Content</div>
+      <a href="/admin/lessons" class="s-item"><i class="si fas fa-play-circle"></i><span>Lessons</span><i
+          class="arr fas fa-chevron-right"></i></a>
+      <a href="/admin/quizzes" class="s-item"><i class="si fas fa-question-circle"></i><span>Quizzes</span><i
+          class="arr fas fa-chevron-right"></i></a>
+      <a href="/admin/announcements" class="s-item"><i class="si fas fa-bullhorn"></i><span>Announcements</span><i
+          class="arr fas fa-chevron-right"></i></a>
+
+      <div class="s-section">System</div>
+      <a href="/admin/settings" class="s-item"><i class="si fas fa-cog"></i><span>Settings</span></a>
+      <a href="/admin/reports" class="s-item"><i class="si fas fa-chart-bar"></i><span>Reports</span></a>
+      <a href="/admin/logs" class="s-item"><i class="si fas fa-file-alt"></i><span>Logs</span></a>
+    </nav>
+
+    <div class="s-user">
+      <div class="s-av">
+        <%= admin.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() %></div>
+    <div>
+      <div class="s-uname"><%= admin.name %></div>
+      <div class="s-urole"><%= admin.role || ' Super Admin' %>
+      </div>
+    </div>
+    <i class="arr fas fa-chevron-up"></i>
+    </div>
+  </aside>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <h1 class="tb-title">Pending Instructor Approvals</h1>
+      <div class="tb-right">
+        <div class="tb-search">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search anything…" />
+        </div>
+        <div class="notif-btn">
+          <i class="fas fa-bell"></i>
+          <% if(stats.pending> 0){ %>
+            <span class="notif-badge">
+              <%= stats.pending %>
+            </span>
+            <% } %>
+        </div>
+        <div class="admin-chip">
+          <div class="admin-av">
+            <%= admin.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() %></div>
+        <div>
+          <div class="admin-name"><%= admin.name %></div>
+          <div class="admin-role"><%= admin.role || ' Super Admin' %>
+          </div>
+        </div>
+        <i class="fas fa-chevron-down"></i>
+      </div>
+  </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ── Stat Cards ── -->
+    <div class="stat-row">
+
+      <div class="scard">
+        <div class="scard-icon pending"><i class="fas fa-user-clock"></i></div>
+        <div>
+          <div class="scard-val">
+            <%= stats.pending %>
+          </div>
+          <div class="scard-lbl">Pending Requests</div>
+          <div class="scard-sub amber">Awaiting approval</div>
+        </div>
+      </div>
+
+      <div class="scard">
+        <div class="scard-icon approved"><i class="fas fa-user-check"></i></div>
+        <div>
+          <div class="scard-val">
+            <%= stats.approvedThisMonth %>
+          </div>
+          <div class="scard-lbl">Approved</div>
+          <div class="scard-sub green">This Month</div>
+        </div>
+      </div>
+
+      <div class="scard">
+        <div class="scard-icon rejected"><i class="fas fa-user-times"></i></div>
+        <div>
+          <div class="scard-val">
+            <%= stats.rejectedThisMonth %>
+          </div>
+          <div class="scard-lbl">Rejected</div>
+          <div class="scard-sub red">This Month</div>
+        </div>
+      </div>
+
+      <div class="scard">
+        <div class="scard-icon total"><i class="fas fa-users"></i></div>
+        <div>
+          <div class="scard-val">
+            <%= stats.totalInstructors %>
+          </div>
+          <div class="scard-lbl">Total Instructors</div>
+          <div class="scard-sub blue">All Time</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Filter Bar ── -->
+    <form method="GET" action="/admin/pending">
+      <div class="filter-bar">
+        <div class="fb-search">
+          <i class="fas fa-search"></i>
+          <input type="text" name="search" placeholder="Search by name, email or expertise…"
+            value="<%= filters.search || '' %>" />
+        </div>
+
+        <select name="expertise" class="fb-select">
+          <option value="">All Specializations</option>
+          <% specializations.forEach(function(sp){ %>
+            <option value="<%= sp %>" <%=filters.expertise===sp?'selected':'' %>><%= sp %>
+            </option>
+            <% }) %>
+        </select>
+
+        <select name="sort" class="fb-select">
+          <option value="newest" <%=filters.sort==='newest' ?'selected':'' %>>Newest First</option>
+          <option value="oldest" <%=filters.sort==='oldest' ?'selected':'' %>>Oldest First</option>
+          <option value="name" <%=filters.sort==='name' ?'selected':'' %>>Name A–Z</option>
+        </select>
+
+        <button type="submit" class="fb-refresh">
+          <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+      </div>
+    </form>
+
+    <!-- ── Table ── -->
+    <div class="table-card">
+      <% if(instructors.length> 0){ %>
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Instructor</th>
+              <th>Expertise</th>
+              <th>Applied On</th>
+              <th>Documents</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% instructors.forEach(function(ins){ %>
+              <tr>
+
+                <!-- Instructor -->
+                <td>
+                  <div class="instr-cell">
+                    <% if(ins.avatar){ %>
+                      <img class="instr-av" src="<%= ins.avatar %>" alt="<%= ins.name %>" />
+                      <% } else { %>
+                        <div class="instr-av">
+                          <%= (ins.fullName || '' ).split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase() %>
+                      </div>
+                    <% } %>
+                    <div>
+                      <div class="instr-name"><%= ins.name %></div>
+                      <div class="instr-email"><%= ins.email %></div>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Expertise -->
+                <td><span class="exp-tag"><%= ins.expertise || ' N/A' %></span>
+                </td>
+
+                <!-- Applied On -->
+                <td>
+                  <div class="date-cell">
+                    <i class="fas fa-calendar-alt"></i>
+                    <div>
+                      <div class="date-val">
+                        <%= ins.appliedDate %>
+                      </div>
+                      <div class="date-time">
+                        <%= ins.appliedTime %>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Documents -->
+                <td>
+                  <% if(ins.documentsComplete){ %>
+                    <div class="doc-cell">
+                      <i class="fas fa-check-circle ok"></i>
+                      <div>
+                        <div class="doc-status ok">Complete</div>
+                        <div class="doc-note">All documents</div>
+                      </div>
+                    </div>
+                    <% } else { %>
+                      <div class="doc-cell">
+                        <i class="fas fa-exclamation-triangle warn"></i>
+                        <div>
+                          <div class="doc-status warn">Pending</div>
+                          <div class="doc-note">
+                            <%= ins.pendingDocs %> document<%= ins.pendingDocs>1?'s':'' %> pending
+                          </div>
+                        </div>
+                      </div>
+                      <% } %>
+                </td>
+
+                <!-- Status -->
+                <td>
+                  <span class="status-badge <%= ins.Status.toLowerCase() %>">
+                    <%= ins.Status.charAt(0).toUpperCase() + ins.Status.slice(1) %>
+                  </span>
+                </td>
+
+                <!-- Actions -->
+                <td>
+                  <div class="action-cell">
+                    <% if(ins.Status==='pending' ){ %>
+                      <button class="btn-approve" onclick="openModal('approve','<%= ins.UserID %>','<%= ins.FullName %>')"><i
+                          class="fas fa-check"></i> Approve</button>
+                      <button class="btn-reject" onclick="openModal('reject','<%= ins.UserID %>','<%= ins.FullName %>')"><i
+                          class="fas fa-times"></i> Reject</button>
+                      <% } else if(ins.Status==='approved' ){ %>
+                        <span style="font-size:.75rem;color:var(--green);font-weight:700"><i
+                            class="fas fa-check-circle"></i> Approved</span>
+                        <% } else { %>
+                          <span style="font-size:.75rem;color:var(--red);font-weight:700"><i
+                              class="fas fa-times-circle"></i> Rejected</span>
+                          <% } %>
+                            <a href="/admin/instructors/<%= ins.UserID %>" class="btn-more" title="View details">
+                              <i class="fas fa-ellipsis-v"></i>
+                            </a>
+                  </div>
+                </td>
+
+              </tr>
+              <% }) %>
+          </tbody>
+        </table>
+        <% } else { %>
+          <div class="empty-state">
+            <i class="fas fa-user-clock"></i>
+            <p>No pending instructor requests found.</p>
+            <% if(filters.search || filters.expertise){ %>
+              <a href="/admin/instructors/pending"
+                style="font-size:.8rem;color:var(--purple);font-weight:700;margin-top:.3rem">Clear filters</a>
+              <% } %>
+          </div>
+          <% } %>
+
+            <!-- Pagination -->
+            <% if(pagination.totalPages> 1 || instructors.length > 0){ %>
+              <div class="pag-bar">
+                <span class="pag-info">
+                  Showing <%= pagination.from %> to <%= pagination.to %> of <%= pagination.total %> results
+                </span>
+                <div class="pag-btns">
+                  <button class="pag-btn" onclick="goPage(<%= pagination.currentPage - 1 %>)" <%=pagination.currentPage
+                    <=1 ? 'disabled' : '' %>
+                    ><i class="fas fa-chevron-left"></i></button>
+
+                  <% for(let p=1; p <=pagination.totalPages; p++){ %>
+                    <button class="pag-btn <%= p === pagination.currentPage ? 'active' : '' %>"
+                      onclick="goPage(<%= p %>)">
+                      <%= p %>
+                    </button>
+                    <% } %>
+
+                      <button class="pag-btn" onclick="goPage(<%= pagination.currentPage + 1 %>)"
+                        <%=pagination.currentPage>= pagination.totalPages ? 'disabled' : '' %>
+                        ><i class="fas fa-chevron-right"></i></button>
+                </div>
+              </div>
+              <% } %>
+
+    </div><!-- /table-card -->
+
+  </div><!-- /content -->
+  </div><!-- /main -->
+
+  <!-- ══════════════ SCRIPTS ══════════════ -->
+  <script>
+    /* Sidebar accordion */
+    document.querySelectorAll('.s-item.has-ch').forEach(el => {
+      el.addEventListener('click', () => el.closest('.s-group').classList.toggle('open'));
+    });
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('open');
+    }
+
+    /* Toast */
+    function closeToast(btn) {
+      const t = btn.closest('.toast');
+      t.style.animation = 'toastOut .3s ease forwards';
+      setTimeout(() => t.remove(), 300);
+    }
+    document.querySelectorAll('.toast').forEach((t, i) => {
+      setTimeout(() => {
+        if (t.isConnected) { t.style.animation = 'toastOut .3s ease forwards'; setTimeout(() => t.remove(), 300); }
+      }, 5000 + i * 500);
+    });
+
+    /* Modal */
+    function openModal(action, userId, name) {
+      const isApprove = action === 'approve';
+      const icon = document.getElementById('modalIcon');
+      const iconI = document.getElementById('modalIconI');
+      const title = document.getElementById('modalTitle');
+      const desc = document.getElementById('modalDesc');
+      const form = document.getElementById('modalForm');
+      const confirmBtn = document.getElementById('modalConfirmBtn');
+
+      icon.className = 'modal-icon ' + action;
+      iconI.className = 'fas fa-' + (isApprove ? 'check' : 'times');
+      title.textContent = isApprove ? 'Approve Instructor' : 'Reject Instructor';
+      desc.innerHTML = (isApprove
+        ? 'Are you sure you want to <strong>approve</strong> '
+        : 'Are you sure you want to <strong>reject</strong> ')
+        + `<span class="modal-name">${esc(name)}</span> as an instructor?`;
+      confirmBtn.textContent = isApprove ? 'Yes, Approve' : 'Yes, Reject';
+      confirmBtn.className = 'modal-confirm ' + action;
+      form.action = `/admin/instructors/${userId}/${action}`;
+
+      document.getElementById('confirmModal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('confirmModal').classList.remove('open');
+    }
+    document.getElementById('confirmModal').addEventListener('click', function (e) {
+      if (e.target === this) closeModal();
+    });
+
+    /* Pagination */
+    function goPage(p) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('page', p);
+      window.location.href = url.toString();
+    }
+
+    function esc(s) { const d = document.createElement('div'); d.appendChild(document.createTextNode(String(s))); return d.innerHTML; }
+  </script>
+</body>
+
+</html>
