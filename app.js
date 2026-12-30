@@ -3,7 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import csrf from "csurf";
 import dotenv from "dotenv";
-import sequelize from "./config/database.js";
+// import sequelize from "./config/database.js";
 // import { connectdb } from "./config/connection.js";
 import sessionStore from "./config/sessionStore.js";
 import session from "express-session";
@@ -22,7 +22,7 @@ import { isStudent, isInstructor, isAdmin } from "./middlewares/authMiddleware.j
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+// const PORT = process.env.PORT || 3000;
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -86,26 +86,4 @@ app.use((req, res) => {
 
 });
 
-async function createServer() {
-   try {
-      await sequelize.authenticate();
-
-      console.log("Database Connected Successfully");
-
-      await sequelize.sync();
-
-      await sessionStore.sync();
-
-      console.log("Tables Synced Successfully");
-
-      app.listen(PORT, "127.0.0.1", () => {
-         console.log(`Server is running at http://127.0.0.1:${PORT}`);
-      });
-
-   } catch (err) {
-      console.error("Server Startup Error:", err);
-      process.exit(1);
-   }
-}
-
-createServer();
+export default app;
