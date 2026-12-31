@@ -18,7 +18,7 @@ import { studentRouter } from "./Routes/studentRoutes.js";
 import { instructorRouter } from "./Routes/instructorRoutes.js";
 import methodOverride from "method-override";
 import passport from "./config/passport.js";
-import { isStudent, isInstructor, isAdmin } from "./middlewares/authMiddleware.js";
+import { isStudent, isInstructor, isAdmin } from "./middlewares/authmiddleware.js";
 dotenv.config();
 
 const app = express();
