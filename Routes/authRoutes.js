@@ -1,6 +1,6 @@
 import {Router} from "express";
 import passport from "passport";
-import {getSignup,postSignup,getLogin,postLogin,getOtp,postVerifyOtp,handleLogout,getCompleteProfile,postCompleteProfile,getForgotPassword,postForgotPasswordOtp,postVerifyForgotPasswordOtp,postResetForgotPassword} from "../controllers/authenticationcontroller.js";
+import {getSignup,postSignup,getLogin,postLogin,getOtp,postVerifyOtp,handleLogout,getCompleteProfile,postCompleteProfile,getForgotPassword,postForgotPasswordOtp,postVerifyForgotPasswordOtp,postResetForgotPassword,resendOtp} from "../controllers/authenticationcontroller.js";
 
 export const authRouter = Router();
 authRouter.get("/signup",getSignup);
@@ -38,5 +38,6 @@ authRouter.get("/forgot-password",getForgotPassword);
 authRouter.post("/forgot-password/send-otp", postForgotPasswordOtp);
 authRouter.post("/forgot-password/verify-otp", postVerifyForgotPasswordOtp);
 authRouter.post("/forgot-password/reset-password", postResetForgotPassword);
+authRouter.post("/resend-otp", resendOtp);
 authRouter.get("/logout",handleLogout);
 authRouter.post("/logout",handleLogout);

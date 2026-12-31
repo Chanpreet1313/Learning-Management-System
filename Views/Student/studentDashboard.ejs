@@ -45,18 +45,19 @@
     }
     .sidebar-logo {
       padding: 20px 20px 16px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--indigo);
       display: flex; align-items: center; gap: 10px;
+      background: var(--indigo);
     }
     .logo-icon {
-      width: 36px; height: 36px;
+      width: 40px; height: 40px;
       background: var(--indigo);
       border-radius: 8px;
       display: flex; align-items: center; justify-content: center;
       color: #fff; font-size: 16px;
     }
     .logo-text { line-height: 1.2; }
-    .logo-text strong { color: var(--indigo); font-size: 15px; }
+    .logo-text strong { color: var(--white); font-size: 20px; }
     .logo-text span { font-size: 10px; color: var(--text-muted); display: block; }
 
     .sidebar-section-label {
@@ -65,7 +66,7 @@
       text-transform: uppercase; letter-spacing: .08em;
       padding: 18px 20px 6px;
     }
-    .sidebar-nav { list-style: none; padding: 0 10px; }
+    .sidebar-nav { list-style: none; padding: 15 10px; }
     .sidebar-nav li a {
       display: flex; align-items: center; gap: 10px;
       padding: 9px 12px; border-radius: 8px;
@@ -99,7 +100,8 @@
       position: fixed;
       top: 0; left: var(--sidebar-w);
       right: 0; height: var(--topbar-h);
-      background: var(--white);
+      background: var(--indigo); 
+      /* color: #fff; */
       border-bottom: 1px solid var(--border);
       display: flex; align-items: center;
       padding: 0 28px; gap: 16px;
@@ -109,7 +111,7 @@
     .search-wrap {
       flex: 1; max-width: 420px;
       display: flex; align-items: center; gap: 8px;
-      background: var(--bg); border: 1px solid var(--border);
+      background: var(--bg); border: 1px solid var(--white);
       border-radius: 10px; padding: 8px 14px;
     }
     .search-wrap input { border: none; background: none; outline: none; font-size: 13px; color: var(--text-main); width: 100%; }
@@ -135,7 +137,7 @@
     .user-pill {
       display: flex; align-items: center; gap: 10px;
       cursor: pointer; padding: 5px 8px 5px 5px;
-      border-radius: 10px; border: 1px solid var(--border);
+      border-radius: 10px; border: 1px solid var(--white);
       transition: background .15s;
       user-select: none;
     }

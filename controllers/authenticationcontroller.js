@@ -1060,3 +1060,95 @@ export async function postResetForgotPassword(req, res) {
    }
 
 }
+
+// Configure your email transporter using environment variables
+// const transporter = nodemailer.createTransport({
+//     service: "gmail",
+//     auth: {
+//         user: process.env.EMAIL_USER,
+//         pass: process.env.EMAIL_PASS
+//     }
+// });
+
+// Resend OTP
+export const resendOtp = async (req, res) => {
+    try {
+        const userId = req.session.tempUserId;
+
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Your verification session has expired. Please log in again."
+            });
+        }
+
+        const user = await User.findByPk(userId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found. Please log in again."
+            });
+        }
+
+        // Optional cooldown: one resend every 30 seconds
+        const now = Date.now();
+        const lastResend = req.session.lastOtpResendAt || 0;
+        const cooldownMs = 30 * 1000;
+        const remainingMs = cooldownMs - (now - lastResend);
+
+        if (remainingMs > 0) {
+            return res.status(429).json({
+                success: false,
+                message: `Please wait ${Math.ceil(remainingMs / 1000)} seconds before requesting another OTP.`
+            });
+        }
+
+        // Generate a cryptographically secure 6-digit OTP
+        const otp = crypto.randomInt(100000, 1000000).toString();
+
+        // OTP expires after 5 minutes
+        const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+
+        // Save OTP and expiry in the database
+        user.LoginOtp = otp;
+        user.OtpExpire = expiresAt;
+        await user.save();
+
+        try {
+            await transporter.sendMail({
+                from: process.env.EMAIL_USER,
+                to: user.Email,
+                subject: "Your LMS verification code",
+                text: `Your LMS verification code is ${otp}. It expires in 5 minutes. If you did not request this code, you can ignore this email.`
+            });
+        } catch (emailError) {
+            // Invalidate the OTP if sending failed
+            user.LoginOtp = null;
+            user.OtpExpire = null;
+            await user.save();
+
+            console.error("Resend OTP email failed:", emailError);
+
+            return res.status(500).json({
+                success: false,
+                message: "Unable to send the verification email. Please try again later."
+            });
+        }
+
+        req.session.lastOtpResendAt = Date.now();
+
+        return res.status(200).json({
+            success: true,
+            message: "A new verification code has been sent to your email."
+        });
+
+    } catch (error) {
+        console.error("Resend OTP error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Something went wrong while resending the OTP."
+        });
+    }
+};

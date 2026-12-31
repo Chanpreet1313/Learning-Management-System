@@ -488,7 +488,7 @@
 
     <p class="resend-label">Didn't receive the code?</p>
 
-    <form action="/resend-otp" method="POST">
+    <form action="/auth/resend-otp" method="POST">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <button type="submit" class="btn-resend">
         <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
