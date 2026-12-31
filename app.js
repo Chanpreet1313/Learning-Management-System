@@ -37,7 +37,7 @@ app.use(cookieParser());
 app.use(express.static(path.join(dirname, "public")));
 
 app.set("view engine", "ejs");
-app.set("views", path.join(dirname, "views"));
+app.set("views", path.join(dirname, "Views"));
 
 app.use(
    session({
