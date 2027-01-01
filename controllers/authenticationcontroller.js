@@ -318,7 +318,19 @@ export async function postLogin(req, res) {
 
       req.session.tempUserId = user.UserID;
 
-      return res.redirect("/auth/verify-otp");
+      req.session.save((err) => {
+         if (err) {
+            console.log("Session save error:", err);
+
+            return res.render("authentication/login", {
+               errorMsg: "Unable to start login session. Please try again.",
+               successMsg: "",
+               formData: { email }
+            });
+         }
+
+         return res.redirect("/auth/verify-otp");
+      });
 
    } catch (error) {
 
@@ -364,63 +376,52 @@ export async function getOtp(req, res) {
    }
 }
 
+
 export async function postVerifyOtp(req, res) {
 
    console.log("POST VERIFY OTP HIT");
-   console.log("Request Body:", req.body);
 
    try {
 
-      const otp = req.body.otp.join("");
-
-      console.log("Entered OTP:", otp);
+      // Get OTP safely
+      const otp = Array.isArray(req.body.otp)
+         ? req.body.otp.join("")
+         : String(req.body.otp || "");
 
       // Check session
-      if (!req.session.tempUserId) {
-
+      if (!req.session?.tempUserId) {
          return res.redirect("/auth/login");
-
       }
-
-      console.log("Session Temp User:", req.session.tempUserId);
 
       // Find user
       const user = await User.findByPk(req.session.tempUserId);
 
       if (!user) {
-
          return res.render("authentication/verify-otp", {
             errorMsg: "User not found",
             successMsg: "",
             email: "",
             timer: "05:00"
          });
-
       }
-
-      console.log("User Found:", user.Email);
-      console.log("Stored OTP:", user.LoginOtp);
-      console.log("OTP Expiry:", user.OtpExpire);
-      console.log("Current Time:", Date.now());
 
       // OTP Validation
       if (!user.LoginOtp || String(user.LoginOtp) !== otp) {
 
-         console.log("OTP MISMATCH");
-
          return res.render("authentication/verify-otp", {
             errorMsg: "Invalid OTP",
             successMsg: "",
-            email: user.email,
+            email: user.Email,
             timer: "05:00"
          });
 
       }
 
       // Expiry Validation
-      if (!user.OtpExpire || user.OtpExpire < Date.now()) {
-
-         console.log("OTP EXPIRED");
+      if (
+         !user.OtpExpire ||
+         new Date(user.OtpExpire).getTime() < Date.now()
+      ) {
 
          return res.render("authentication/verify-otp", {
             errorMsg: "OTP Expired",
@@ -431,35 +432,9 @@ export async function postVerifyOtp(req, res) {
 
       }
 
-      console.log("OTP VERIFIED SUCCESSFULLY");
-
-      // Clear OTP
-      user.loginOtp = null;
-      user.otpExpire = null;
-
-      await user.save();
-
-      // Create Login Session
-      req.session.user = {
-         id: user.UserID,
-         fullName: user.FullName,
-         email: user.Email,
-         role: user.Role
-      };
-
-      // Remove Temp Session
-      delete req.session.tempUserId;
-
-      // Redirect according to role
-      if (user.Role === "student") {
-         return res.redirect("/student/student-dashboard");
-      }
-
-      if (user.Role === "instructor") {
-         return res.redirect("/instructor/instructor-dashboard");
-      }
-
+      // Update Admin Login Details Before Sending Response
       if (user.Role === "admin") {
+
          const adminRecord = await Admin.findOne({
             where: {
                UserID: user.UserID
@@ -481,24 +456,75 @@ export async function postVerifyOtp(req, res) {
 
          }
 
-         return res.redirect("/admin/admin-dashboard");
       }
 
-      return res.redirect("/");
+      // Clear OTP
+      user.LoginOtp = null;
+      user.OtpExpire = null;
+
+      await user.save();
+
+      // Create Login Session
+      req.session.user = {
+         id: user.UserID,
+         fullName: user.FullName,
+         email: user.Email,
+         role: user.Role
+      };
+
+      // Remove Temporary Session
+      delete req.session.tempUserId;
+
+      // Determine Dashboard
+      let dashboard = "/";
+
+      if (user.Role === "student") {
+         dashboard = "/student/student-dashboard";
+      } else if (user.Role === "instructor") {
+         dashboard = "/instructor/instructor-dashboard";
+      } else if (user.Role === "admin") {
+         dashboard = "/admin/admin-dashboard";
+      }
+
+      // Save Session Before Redirect
+      req.session.save((err) => {
+
+         if (err) {
+            console.error("Session Save Error:", err);
+
+            if (!res.headersSent) {
+               return res.status(500).send(
+                  "Unable to save login session. Please try again."
+               );
+            }
+
+            return;
+         }
+
+         // Only ONE redirect
+         return res.redirect(dashboard);
+
+      });
 
    } catch (error) {
 
-      console.log(error);
+      console.error("OTP Verification Error:", error);
+
+      if (res.headersSent) {
+         return;
+      }
 
       return res.render("authentication/verify-otp", {
-         errorMsg: "Something went wrong",
+         errorMsg: "Something went wrong. Please try again.",
          successMsg: "",
          email: "",
          timer: "05:00"
       });
 
    }
+
 }
+
 
 export function handleLogout(req, res) {
    req.session.destroy((err) => {
@@ -513,12 +539,12 @@ export function handleLogout(req, res) {
 }
 
 export async function getCompleteProfile(req, res) {
-   try{
-      if(!req.user){
+   try {
+      if (!req.user) {
          return res.redirect("/auth/login");
       }
-      res.render("authentication/completeProfile",{
-         user:{
+      res.render("authentication/completeProfile", {
+         user: {
             name: req.user.FullName,
             email: req.user.Email,
             role: req.user.Role
@@ -528,7 +554,7 @@ export async function getCompleteProfile(req, res) {
          success: null
       });
    }
-   catch(error){
+   catch (error) {
       console.log(error);
       res.status(500).send("Server Error");
    }
@@ -537,104 +563,104 @@ export async function getCompleteProfile(req, res) {
 export async function postCompleteProfile(req, res) {
    try {
       console.log("POST COMPLETE PROFILE HIT");
-    console.log(req.body);
-    console.log(req.user);
+      console.log(req.body);
+      console.log(req.user);
 
-    if (!req.user) {
-      return res.redirect("/auth/login");
-    }
-
-    const userId = req.user.UserID;
-    const role = req.body.role;
-
-    if (role === "student") {
-
-      const {
-        qualification,
-        institution,
-        field_of_study,
-        learning_goal,
-        hours_per_week
-      } = req.body;
-
-      await User.update(
-        {
-          Role: "student",
-          Status: "approved"
-        },
-        {
-          where: { UserID: userId }
-        }
-      );
-
-      const existingStudent = await Student.findOne({
-        where: { UserID: userId }
-      });
-
-      if (!existingStudent) {
-        await Student.create({
-          UserID: userId,
-          Qualification: qualification,
-          Institution: institution,
-          FieldOfStudy: field_of_study,
-          LearningGoal: learning_goal,
-          WeeklyHours: hours_per_week
-        });
+      if (!req.user) {
+         return res.redirect("/auth/login");
       }
 
-      return res.redirect("/student/student-dashboard");
-    }
+      const userId = req.user.UserID;
+      const role = req.body.role;
 
-    if (role === "instructor") {
+      if (role === "student") {
 
-      const {
-        expertise,
-        experience_years,
-        organization,
-        teach_goal
-      } = req.body;
+         const {
+            qualification,
+            institution,
+            field_of_study,
+            learning_goal,
+            hours_per_week
+         } = req.body;
 
-      await User.update(
-        {
-          Role: "instructor",
-          Status: "pending"
-        },
-        {
-          where: { UserID: userId }
-        }
-      );
+         await User.update(
+            {
+               Role: "student",
+               Status: "approved"
+            },
+            {
+               where: { UserID: userId }
+            }
+         );
 
-      const existingInstructor = await Instructor.findOne({
-        where: { UserID: userId }
-      });
+         const existingStudent = await Student.findOne({
+            where: { UserID: userId }
+         });
 
-      if (!existingInstructor) {
-        await Instructor.create({
-          UserID: userId,
-          TeachingDomain: expertise,
-          ExperienceYears: experience_years,
-          CompanyName: organization,
-          TeachingGoal: teach_goal
-        });
+         if (!existingStudent) {
+            await Student.create({
+               UserID: userId,
+               Qualification: qualification,
+               Institution: institution,
+               FieldOfStudy: field_of_study,
+               LearningGoal: learning_goal,
+               WeeklyHours: hours_per_week
+            });
+         }
+
+         return res.redirect("/student/student-dashboard");
       }
 
-      return res.render("authentication/pendingApproval", {
-        email: req.user.Email
-      });
-    }
+      if (role === "instructor") {
 
-    return res.redirect("/auth/complete-profile");
+         const {
+            expertise,
+            experience_years,
+            organization,
+            teach_goal
+         } = req.body;
 
-  } catch (error) {
-    console.error(error);
-    return res.status(500).send("Server Error");
-  }
+         await User.update(
+            {
+               Role: "instructor",
+               Status: "pending"
+            },
+            {
+               where: { UserID: userId }
+            }
+         );
+
+         const existingInstructor = await Instructor.findOne({
+            where: { UserID: userId }
+         });
+
+         if (!existingInstructor) {
+            await Instructor.create({
+               UserID: userId,
+               TeachingDomain: expertise,
+               ExperienceYears: experience_years,
+               CompanyName: organization,
+               TeachingGoal: teach_goal
+            });
+         }
+
+         return res.render("authentication/pendingApproval", {
+            email: req.user.Email
+         });
+      }
+
+      return res.redirect("/auth/complete-profile");
+
+   } catch (error) {
+      console.error(error);
+      return res.status(500).send("Server Error");
+   }
 }
 
 export async function getForgotPassword(req, res) {
    try {
 
-      res.render("authentication/forgotPassword", {
+      res.render("authentication/forgotpassword", {
 
          brand: {
             prefix: "Edu",
@@ -1072,83 +1098,83 @@ export async function postResetForgotPassword(req, res) {
 
 // Resend OTP
 export const resendOtp = async (req, res) => {
-    try {
-        const userId = req.session.tempUserId;
+   try {
+      const userId = req.session.tempUserId;
 
-        if (!userId) {
-            return res.status(401).json({
-                success: false,
-                message: "Your verification session has expired. Please log in again."
-            });
-        }
-
-        const user = await User.findByPk(userId);
-
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found. Please log in again."
-            });
-        }
-
-        // Optional cooldown: one resend every 30 seconds
-        const now = Date.now();
-        const lastResend = req.session.lastOtpResendAt || 0;
-        const cooldownMs = 30 * 1000;
-        const remainingMs = cooldownMs - (now - lastResend);
-
-        if (remainingMs > 0) {
-            return res.status(429).json({
-                success: false,
-                message: `Please wait ${Math.ceil(remainingMs / 1000)} seconds before requesting another OTP.`
-            });
-        }
-
-        // Generate a cryptographically secure 6-digit OTP
-        const otp = crypto.randomInt(100000, 1000000).toString();
-
-        // OTP expires after 5 minutes
-        const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
-
-        // Save OTP and expiry in the database
-        user.LoginOtp = otp;
-        user.OtpExpire = expiresAt;
-        await user.save();
-
-        try {
-            await transporter.sendMail({
-                from: process.env.EMAIL_USER,
-                to: user.Email,
-                subject: "Your LMS verification code",
-                text: `Your LMS verification code is ${otp}. It expires in 5 minutes. If you did not request this code, you can ignore this email.`
-            });
-        } catch (emailError) {
-            // Invalidate the OTP if sending failed
-            user.LoginOtp = null;
-            user.OtpExpire = null;
-            await user.save();
-
-            console.error("Resend OTP email failed:", emailError);
-
-            return res.status(500).json({
-                success: false,
-                message: "Unable to send the verification email. Please try again later."
-            });
-        }
-
-        req.session.lastOtpResendAt = Date.now();
-
-        return res.status(200).json({
-            success: true,
-            message: "A new verification code has been sent to your email."
-        });
-
-    } catch (error) {
-        console.error("Resend OTP error:", error);
-
-        return res.status(500).json({
+      if (!userId) {
+         return res.status(401).json({
             success: false,
-            message: "Something went wrong while resending the OTP."
-        });
-    }
+            message: "Your verification session has expired. Please log in again."
+         });
+      }
+
+      const user = await User.findByPk(userId);
+
+      if (!user) {
+         return res.status(404).json({
+            success: false,
+            message: "User not found. Please log in again."
+         });
+      }
+
+      // Optional cooldown: one resend every 30 seconds
+      const now = Date.now();
+      const lastResend = req.session.lastOtpResendAt || 0;
+      const cooldownMs = 30 * 1000;
+      const remainingMs = cooldownMs - (now - lastResend);
+
+      if (remainingMs > 0) {
+         return res.status(429).json({
+            success: false,
+            message: `Please wait ${Math.ceil(remainingMs / 1000)} seconds before requesting another OTP.`
+         });
+      }
+
+      // Generate a cryptographically secure 6-digit OTP
+      const otp = crypto.randomInt(100000, 1000000).toString();
+
+      // OTP expires after 5 minutes
+      const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+
+      // Save OTP and expiry in the database
+      user.LoginOtp = otp;
+      user.OtpExpire = expiresAt;
+      await user.save();
+
+      try {
+         await transporter.sendMail({
+            from: process.env.EMAIL_USER,
+            to: user.Email,
+            subject: "Your LMS verification code",
+            text: `Your LMS verification code is ${otp}. It expires in 5 minutes. If you did not request this code, you can ignore this email.`
+         });
+      } catch (emailError) {
+         // Invalidate the OTP if sending failed
+         user.LoginOtp = null;
+         user.OtpExpire = null;
+         await user.save();
+
+         console.error("Resend OTP email failed:", emailError);
+
+         return res.status(500).json({
+            success: false,
+            message: "Unable to send the verification email. Please try again later."
+         });
+      }
+
+      req.session.lastOtpResendAt = Date.now();
+
+      return res.status(200).json({
+         success: true,
+         message: "A new verification code has been sent to your email."
+      });
+
+   } catch (error) {
+      console.error("Resend OTP error:", error);
+
+      return res.status(500).json({
+         success: false,
+         message: "Something went wrong while resending the OTP."
+      });
+   }
 };
