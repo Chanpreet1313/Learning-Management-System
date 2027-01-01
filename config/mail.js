@@ -1,15 +1,30 @@
 import dotenv from "dotenv";
+
 import nodemailer from "nodemailer";
 
 export const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 587,
-    secure: false,
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    }
+   host: "smtp.gmail.com",
+   port: 465,
+   secure: true,
+
+   auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS
+   },
+
+   connectionTimeout: 30000,
+   greetingTimeout: 30000,
+   socketTimeout: 60000
 });
+
+transporter.verify()
+   .then(() => {
+      console.log("SMTP Server Connected Successfully");
+   })
+   .catch((error) => {
+      console.error("SMTP Connection Failed:", error.code);
+      console.error(error.message);
+   });
 
 export async function sendApprovalMail(email, name) {
     await transporter.sendMail({

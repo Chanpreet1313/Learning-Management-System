@@ -201,9 +201,11 @@ export async function getLogin(req, res) {
 
 }
 
+
 export async function postLogin(req, res) {
    try {
       const { email, password } = req.body;
+
       if (!email || !password) {
          return res.render("authentication/login", {
             errorMsg: "Please enter email and password",
@@ -214,7 +216,7 @@ export async function postLogin(req, res) {
 
       const user = await User.findOne({
          where: {
-            email
+            email: email.trim()
          }
       });
 
@@ -225,8 +227,11 @@ export async function postLogin(req, res) {
             formData: { email }
          });
       }
-      console.log(user);
-      const isMatch = await bcrypt.compare(password, user.PasswordHash);
+
+      const isMatch = await bcrypt.compare(
+         password,
+         user.PasswordHash
+      );
 
       if (!isMatch) {
          return res.render("authentication/login", {
@@ -235,111 +240,99 @@ export async function postLogin(req, res) {
             formData: { email }
          });
       }
-      const otp = Math.floor(100000 + Math.random() * 900000);
-      const expiry = new Date();
-      expiry.setMinutes(expiry.getMinutes() + 5);
+
+      const otp = crypto.randomInt(100000, 1000000).toString();
+
+      const expiry = new Date(Date.now() + 5 * 60 * 1000);
 
       user.LoginOtp = otp;
       user.OtpExpire = expiry;
+
       await user.save();
 
       const html = `
-      <div style="
-          font-family: Arial, sans-serif;
-          background: #f5f6ff;
-          padding: 40px;
-      ">
+         <div style="font-family:Arial;background:#f5f6ff;padding:40px;">
+            <div style="max-width:500px;margin:auto;background:white;
+               border-radius:14px;padding:40px;">
 
-          <div style="
-              max-width: 500px;
-              margin: auto;
-              background: white;
-              border-radius: 14px;
-              padding: 40px;
-              box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-          ">
-
-              <h2 style="
-                  color: #1a0a6b;
-                  text-align: center;
-                  margin-bottom: 20px;
-              ">
+               <h2 style="color:#1a0a6b;text-align:center;">
                   EduLearn Login Verification
-              </h2>
+               </h2>
 
-              <p style="
-                  font-size: 16px;
-                  color: #555;
-                  text-align: center;
-              ">
+               <p style="text-align:center;">
                   Your OTP for login is:
-              </p>
+               </p>
 
-              <h1 style="
-                  color: #5b45ff;
-                  letter-spacing: 8px;
-                  font-size: 42px;
-                  text-align: center;
-                  margin: 25px 0;
-              ">
+               <h1 style="color:#5b45ff;letter-spacing:8px;
+                  text-align:center;font-size:42px;">
                   ${otp}
-              </h1>
+               </h1>
 
-              <p style="
-                  color: #666;
-                  text-align: center;
-                  font-size: 14px;
-              ">
+               <p style="text-align:center;">
                   This OTP is valid for 5 minutes.
-              </p>
+               </p>
+            </div>
+         </div>
+      `;
 
-              <p style="
-                  color: #999;
-                  text-align: center;
-                  margin-top: 25px;
-                  font-size: 13px;
-              ">
-                  If you did not request this login, please ignore this email.
-              </p>
+      // Send OTP email
+      try {
 
-          </div>
+         await transporter.sendMail({
+            from: process.env.EMAIL_USER,
+            to: user.Email,
+            subject: "EduLearn Login OTP",
+            html
+         });
 
-      </div>
-    `;
+      } catch (mailError) {
 
+         console.error("LOGIN OTP EMAIL ERROR:", {
+            code: mailError.code,
+            command: mailError.command,
+            message: mailError.message
+         });
 
-      await transporter.sendMail({
-         from: process.env.EMAIL_USER,
-         to: user.Email,
-         subject: "EduLearn Login OTP",
-         html: html
-      });
+         // Clear OTP if email delivery fails
+         user.LoginOtp = null;
+         user.OtpExpire = null;
 
+         await user.save();
 
+         return res.render("authentication/login", {
+            errorMsg: "Unable to send OTP email. Please try again later.",
+            successMsg: "",
+            formData: { email }
+         });
+      }
+
+      // Set temporary session
       req.session.tempUserId = user.UserID;
 
       req.session.save((err) => {
-         if (err) {
-            console.log("Session save error:", err);
 
-            return res.render("authentication/login", {
-               errorMsg: "Unable to start login session. Please try again.",
-               successMsg: "",
-               formData: { email }
-            });
+         if (err) {
+            console.error("LOGIN SESSION ERROR:", err);
+
+            return res.status(500).send(
+               "Unable to save login session."
+            );
          }
 
          return res.redirect("/auth/verify-otp");
+
       });
 
    } catch (error) {
 
-      console.log(error);
+      console.error("POST LOGIN ERROR:", error);
+
+      if (res.headersSent) return;
 
       return res.render("authentication/login", {
-         errorMsg: "Something went wrong",
+         errorMsg: "Something went wrong. Please try again.",
          successMsg: "",
-         formData: {}
+         formData: { email: req.body.email || "" }
       });
    }
 }
